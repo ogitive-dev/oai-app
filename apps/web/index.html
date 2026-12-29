@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="sr-Latn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <link rel="icon" type="image/svg+xml" href="/oai-app-icon.svg" />
+    <!-- Installed on iOS ("Add to Home Screen"). The "default" status bar keeps
+         the page below it, with readable text in light and dark. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="OAI" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>OAI</title>
+    <script>
+      // Before the first paint: the cached theme (D-035), else the system
+      // setting. Same classes as src/theme/theme.ts.
+      ;(function () {
+        var theme = null
+        try {
+          theme = localStorage.getItem("oai.theme")
+        } catch (_) {}
+        var dark = theme
+          ? theme !== "light"
+          : matchMedia("(prefers-color-scheme: dark)").matches
+        var root = document.documentElement
+        if (dark) root.classList.add("dark")
+        if (theme && theme !== "light" && theme !== "dark") {
+          root.classList.add("t-" + theme)
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

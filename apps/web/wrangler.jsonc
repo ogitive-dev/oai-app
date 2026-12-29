@@ -1,0 +1,29 @@
+// Assets-only Worker for the PWA.
+// "name" and the route come from config/instance.ts: `pnpm instance`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must equal the Worker name in the Cloudflare dashboard, or the build fails.
+  "name": "oai-app",
+  // Only the scheduled handler (review Crons, D-049); the PWA stays static assets.
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./dist",
+    // Deep links such as /t/<id> get index.html with 200.
+    "not_found_handling": "single-page-application",
+  },
+  // The first deploy creates the DNS record and the certificate for this host.
+  "routes": [{ "pattern": "ai.example.com", "custom_domain": true }],
+  // oai-review runs from these (worker/scheduled.ts). Worker secrets, set by the owner:
+  // OAI_REVIEW_URL and OAI_REVIEW_SECRET.
+  "triggers": {
+    "crons": ["*/15 * * * *", "0 17,18 * * SUN", "0 3 * * *"],
+  },
+  // Workers Logs for the Cron runs. Set here because a deploy overrides the dashboard.
+  "observability": { "enabled": true },
+  // Production is served only from the custom domain (oai-chat CORS allows it).
+  "workers_dev": false,
+  // Branch previews on workers.dev (`wrangler preview` requires both keys).
+  "preview_urls": true,
+  "previews": {},
+}

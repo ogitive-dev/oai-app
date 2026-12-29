@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "types": [],
+    "paths": {
+      "npm:@supabase/supabase-js@2.119.2": [
+        "../../node_modules/@supabase/supabase-js"
+      ]
+    }
+  },
+  "include": ["**/*.ts", "../tests/functions/**/*.ts"]
+}

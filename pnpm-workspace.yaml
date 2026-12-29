@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+# Install scripts of wrangler's native binaries; pnpm blocks all others.
+allowBuilds:
+  esbuild: true
+  workerd: true

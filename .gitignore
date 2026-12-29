@@ -1,0 +1,34 @@
+# tajne — nikad u git
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+
+# build
+node_modules/
+dist/
+.wrangler/
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+
+# supabase lokalno
+supabase/.temp/
+supabase/.branches/
+# the mock of 1min, there only while chat-smoke or the E2E run
+supabase/functions/mock-onemin/
+
+# AgentsRoom (lokalno)
+.agentsroom/
+.worktrees/
+.automation-halted
+# root .mcp.json je AgentsRoom-ov i nosi lokalne tokene; shadcn MCP (bez tajni) se commit-uje
+.mcp.json
+!apps/web/.mcp.json
+
+# Claude Code lokalno (deljene dozvole tima su u .claude/settings.json)
+.claude/*
+!.claude/settings.json
