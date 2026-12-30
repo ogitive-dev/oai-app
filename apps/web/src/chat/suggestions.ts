@@ -1,5 +1,6 @@
 // The questions offered on an empty conversation (docs/copy.md, per profile).
 
+import { DEFAULT_AGE_GROUP } from "@oai/shared"
 import {
   BookOpen,
   Calculator,
@@ -58,5 +59,5 @@ const BY_AGE = { "6-8": YOUNG_KID, "9-12": KID, "13-17": TEEN }
 
 /** A kid's age group picks the set; without one it is 9-12. */
 export function suggestionsFor({ role, age_group }: Profile) {
-  return role === "kid" ? BY_AGE[age_group ?? "9-12"] : ADULT
+  return role === "kid" ? BY_AGE[age_group ?? DEFAULT_AGE_GROUP] : ADULT
 }

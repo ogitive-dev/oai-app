@@ -66,7 +66,7 @@ describe("minors", () => {
     try {
       const test = barred([claudeAnswer(), claudeAnswer("Nebo")])
       // The store hands a kid with a 1min key no Claude key.
-      test.store.getClaudeKey = async () => "key-claude"
+      test.store.getKey = async (_, provider) => `key-${provider}`
       await test.chat(newMessage())
       expect(
         test.upstream.calls.every((c) => c.url.includes("anthropic"))

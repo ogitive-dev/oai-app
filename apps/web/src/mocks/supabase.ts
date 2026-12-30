@@ -609,7 +609,8 @@ export function createMockSupabaseFetch({
     if (url.pathname === "/rest/v1/threads") {
       if (method === "GET") {
         return Response.json(
-          own
+          readable
+            .filter((t) => t.owner_id === (filtered("owner_id") ?? t.owner_id))
             .toSorted((a, b) => b.updated_at.localeCompare(a.updated_at))
             .map(({ id, title, updated_at, images }) => ({
               id,
@@ -643,7 +644,12 @@ export function createMockSupabaseFetch({
           (thread?.images ?? []).map((image_path) => ({ image_path }))
         )
       }
-      return Response.json(thread ? messagesOf(thread) : [])
+      const rows = thread ? messagesOf(thread) : []
+      // Like PostgREST: in the order asked for, and never more than `max_rows`.
+      const newestFirst = url.searchParams.get("order") === "created_at.desc"
+      return Response.json(
+        (newestFirst ? rows.toReversed() : rows).slice(0, MOCK_MAX_ROWS)
+      )
     }
     if (url.pathname === CHAT_FUNCTION_PATH) {
       if (!caller?.active) {
@@ -875,6 +881,9 @@ function messagesOf(thread: MockThread): MockMessage[] {
   ]
   return thread.messages
 }
+
+/** `max_rows` of supabase/config.toml. */
+const MOCK_MAX_ROWS = 1000
 
 /** Stands for every drawn picture. */
 const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1d2452"/><circle cx="72" cy="26" r="9" fill="#3f8cd9"/><ellipse cx="50" cy="104" rx="70" ry="30" fill="#cfcbc3"/><circle cx="50" cy="52" r="18" fill="#f08b3a"/></svg>`

@@ -25,6 +25,7 @@ import {
 } from "../mocks/supabase.ts"
 import { nextRenewal } from "../quota/renewal.ts"
 import { CUT_SHORT_DELAY_MS } from "../quota/useQuota.ts"
+import { listMessages } from "./api.ts"
 import { suggestionsFor } from "./suggestions.ts"
 
 const RENEWS = formatDay("sr-Latn", MOCK_QUOTA.renews_on)
@@ -106,7 +107,7 @@ async function start(
   })
   fireEvent.click(screen.getByRole("button", { name: "Uđi" }))
   await screen.findByRole("textbox", { name: /…$/ })
-  return { accounts, threads, requests }
+  return { accounts, threads, requests, client }
 }
 
 const input = () =>
@@ -890,6 +891,108 @@ describe("quota", () => {
     expect((await bar("Bu ay")).getAttribute("aria-valuetext")).toBe(
       `${formatDay("tr", MOCK_QUOTA.renews_on)} tarihinde dolar`
     )
+  })
+})
+
+describe("the unsent message", () => {
+  const chooseFast = async () => {
+    fireEvent.keyDown(
+      screen.getByRole("combobox", { name: "Jačina: Normalno" }),
+      { key: "Enter" }
+    )
+    fireEvent.keyDown((await screen.findAllByRole("option"))[0], {
+      key: "Enter",
+    })
+    await screen.findByRole("combobox", { name: "Jačina: Brzo" })
+  }
+  const write = () =>
+    fireEvent.change(input(), { target: { value: "Pola pitanja" } })
+
+  it.each(["Porodica", "Pregled dece"])(
+    "is still there after %s, with the strength and the mode",
+    async (screenName) => {
+      await start("admin@example.test")
+      write()
+      await chooseFast()
+      fireEvent.click(screen.getByRole("radio", { name: "Nacrtaj" }))
+
+      fireEvent.click(await button(screenName))
+      await vi.waitFor(() =>
+        expect(screen.queryByRole("textbox", { name: /…$/ })).toBeNull()
+      )
+      fireEvent.click(screen.getAllByText("Novi razgovor")[0])
+
+      expect(input().value).toBe("Pola pitanja")
+      expect(screen.getByRole("radio", { name: "Nacrtaj" }).ariaChecked).toBe(
+        "true"
+      )
+      fireEvent.click(screen.getByRole("radio", { name: "Piši" }))
+      expect(
+        screen.getByRole("combobox", { name: "Jačina: Brzo" })
+      ).toBeTruthy()
+    }
+  )
+
+  it("is not there for the next member after a sign-out", async () => {
+    const { client } = await start("admin@example.test")
+    write()
+    await chooseFast()
+
+    await client.auth.signOut({ scope: "local" })
+    fireEvent.change(await screen.findByLabelText("Email"), {
+      target: { value: "luka@example.test" },
+    })
+    fireEvent.change(screen.getByLabelText("Lozinka"), {
+      target: { value: MOCK_PASSWORD },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Uđi" }))
+
+    await screen.findByRole("heading", { name: "Ćao, Luka!" })
+    expect(input().value).toBe("")
+  })
+})
+
+describe("screen reader", () => {
+  it("is told once that the answer has arrived, not the answer", async () => {
+    await start()
+    const status = () =>
+      document.querySelector("[data-slot=answer-status]")?.textContent ?? ""
+    fireEvent.click(await button("Kviz o fudbalu"))
+    await screen.findByText("Evo šta znam o tome.")
+    // Nothing for an answer that was there already.
+    expect(status()).toBe("")
+
+    ask("Pitanje")
+    await screen.findByText(END)
+    await vi.waitFor(() => expect(status()).toBe("Odgovor je stigao."))
+  })
+})
+
+describe("a very long conversation", () => {
+  it("is read with its newest 1000 messages, oldest first", async () => {
+    const threads = mockThreads()
+    const accounts = mockAccounts()
+    const own = threads.find((t) => t.title === "Kviz o fudbalu")!
+    own.messages = Array.from({ length: 1002 }, (_, i) => ({
+      id: `m${i}`,
+      role: i % 2 ? "assistant" : "user",
+      content: `Poruka ${i}`,
+      image_path: null,
+      status: "complete",
+    }))
+    const client = createOaiClient(
+      MOCK_SUPABASE_CONFIG,
+      createMockSupabaseFetch({ accounts, threads })
+    )!
+    await client.auth.signInWithPassword({
+      email: "luka@example.test",
+      password: MOCK_PASSWORD,
+    })
+
+    const messages = await listMessages(client, own.id)
+    expect(messages).toHaveLength(1000)
+    expect(messages[0].text).toBe("Poruka 2")
+    expect(messages.at(-1)!.text).toBe("Poruka 1001")
   })
 })
 

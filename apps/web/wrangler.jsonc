@@ -17,7 +17,7 @@
   // oai-review runs from these (worker/scheduled.ts). Worker secrets, set by the owner:
   // OAI_REVIEW_URL and OAI_REVIEW_SECRET.
   "triggers": {
-    "crons": ["*/15 * * * *", "0 17,18 * * SUN", "0 3 * * *"],
+    "crons": ["*/15 * * * *", "0 17-20 * * SUN", "0 3 * * *"],
   },
   // Workers Logs for the Cron runs. Set here because a deploy overrides the dashboard.
   "observability": { "enabled": true },

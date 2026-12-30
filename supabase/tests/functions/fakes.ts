@@ -4,7 +4,6 @@ import type { QuotaKind } from "../../functions/_shared/contract/index.ts"
 import type { InstanceSettings } from "../../functions/_shared/contract/index.ts"
 // In-memory stand-ins for the database, 1min.ai and Claude, shared by the tests.
 import type { ChatEvent } from "../../../packages/shared/src/index.ts"
-import { POWER_MODEL } from "../../functions/_shared/config/models.ts"
 import { createClaudeProvider } from "../../functions/_shared/providers/claude.ts"
 import { compatibleProvider } from "../../functions/_shared/providers/instance.ts"
 import { createOneminProvider } from "../../functions/_shared/providers/onemin.ts"
@@ -60,6 +59,8 @@ export class FakeStore implements ChatStore {
   providerKeys = new Map<string, string>()
   /** Names of the methods that throw. */
   broken = new Set<keyof ChatStore>()
+  /** Providers whose key cannot be read. */
+  brokenKeys = new Set<string>()
   private ids = 0
 
   settings: Pick<
@@ -114,22 +115,17 @@ export class FakeStore implements ChatStore {
     this.check("getProfile")
     return this.profiles.get(userId) ?? null
   }
-  async getOneminKey(profileId: string) {
-    this.check("getOneminKey")
-    return this.keys.get(profileId) ?? null
-  }
-  async getClaudeKey(profileId: string) {
-    this.check("getClaudeKey")
+  async getKey(profileId: string, provider: string) {
+    this.check("getKey")
+    if (this.brokenKeys.has(provider)) throw new Error("getKey failed")
+    if (provider === "onemin") return this.keys.get(profileId) ?? null
+    if (provider !== "claude") return this.providerKeys.get(provider) ?? null
     // As oai.get_claude_key: active adults and admins, and a kid without 1min.
     const profile = this.profiles.get(profileId)
     return profile?.active &&
       (profile.role !== "kid" || !this.keys.has(profile.id))
       ? this.claudeKey
       : null
-  }
-  async getProviderKey(_profileId: string, provider: string) {
-    this.check("getProviderKey")
-    return this.providerKeys.get(provider) ?? null
   }
   async getThread(threadId: string, ownerId: string) {
     this.check("getThread")
@@ -370,7 +366,7 @@ export function setup(
     provider: createOneminProvider({ fetch: upstream.fetch }),
     claude: createClaudeProvider({
       fetch: upstream.fetch,
-      effort: POWER_MODEL.effort,
+      effort: INSTANCE.strengths.admin.power.effort,
     }),
     compatible: (id) => compatibleProvider(id, upstream.fetch),
     log: (message) => logs.push(message),

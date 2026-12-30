@@ -110,7 +110,7 @@ describe("another fixed strength", () => {
   it("keeps a request for Power on 1min and reads no Claude key", async () => {
     const test = setup([answer(), title()])
     // Reading the Claude key would fail the request.
-    test.store.broken.add("getClaudeKey")
+    test.store.brokenKeys.add("claude")
     fix(test, { role: "admin", fixedStrength: "fast" })
 
     const events = await test.chat(newPower(), ADULT.id)

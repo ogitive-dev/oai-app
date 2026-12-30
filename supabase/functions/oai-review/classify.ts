@@ -54,10 +54,7 @@ export function reviewMessages(
   ]
 }
 
-/**
- * The model's reply as a verdict, or null when it is not one: a failed or invalid
- * answer leaves the message for the next round.
- */
+/** The model's reply as a verdict, or null when it is not one. */
 export function toVerdict(reply: string, locales: Locale[]): Verdict | null {
   const start = reply.indexOf("{")
   const end = reply.lastIndexOf("}")

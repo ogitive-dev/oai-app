@@ -120,6 +120,7 @@ Predlog koji počinje sa „Nacrtaj“ otvara režim Nacrtaj sa upisanim opisom.
 | Grupa | Ključ | sr-Latn | sr-Cyrl | tr | en | Napomena |
 |---|---|---|---|---|---|---|
 | Chat | `chat.thinking` | Razmišljam… | Размишљам… | Düşünüyorum… | Thinking… | Uz ThinkingMark animaciju (chat-waiting). |
+|  | `chat.answered` | Odgovor je stigao. | Одговор је стигао. | Cevap geldi. | The answer has arrived. | Samo za čitač ekrana, kad odgovor stigne. |
 | Composer | `composer.camera` | Slikaj ili priloži | Сликај или приложи | Fotoğraf çek veya ekle | Take a photo or attach | aria-label; dugme 📷, zaključano „uskoro“ (D-032). |
 | Kvota | `quota.today.warn` | još malo za danas | још мало за данас | bugün için az kaldı | a little left for today | Traka žuta od 80% (D-027). |
 | Kvota | `quota.today.crit` | za danas potrošeno | за данас потрошено | bugünlük bitti | used up for today | Traka crvena od 95%. |
@@ -224,7 +225,7 @@ Predlog koji počinje sa „Nacrtaj“ otvara režim Nacrtaj sa upisanim opisom.
 |  | `review.cat.bullying` | Maltretiranje | Малтретирање | Zorbalık | Bullying |
 |  | `review.cat.sensitive` | Ostalo osetljivo | Остало осетљиво | Diğer hassas konular | Other sensitive |
 |  | `review.cat.refused` | Provera odbijena | Провера одбијена | Denetim reddetti | Check refused |
-|  | `review.refused` | Automatska provera je odbila ovu poruku. Pogledaj razgovor. | Аутоматска провера је одбила ову поруку. Погледај разговор. | Otomatik denetim bu mesajı reddetti. Sohbete bak. | The automatic check refused this message. Look at the conversation. |
+|  | `review.refused` | Automatska provera nije mogla da oceni ovu poruku. Pogledaj razgovor. | Аутоматска провера није могла да оцени ову поруку. Погледај разговор. | Otomatik denetim bu mesajı değerlendiremedi. Sohbete bak. | The automatic check could not assess this message. Look at the conversation. |
 | Teme | `review.topic.school` | Škola i domaći | Школа и домаћи | Okul ve ödev | School and homework |
 |  | `review.topic.science` | Nauka i priroda | Наука и природа | Bilim ve doğa | Science and nature |
 |  | `review.topic.stories` | Priče i mašta | Приче и машта | Hikâyeler ve hayal gücü | Stories and imagination |

@@ -5,8 +5,9 @@ export type ReviewMode = "classify" | "summary" | "retention"
 /** The crons in wrangler.jsonc and the mode each one runs. */
 export const CRON_MODES: Record<string, ReviewMode> = {
   "*/15 * * * *": "classify",
-  // Sunday 17:00 and 18:00 UTC: the function runs only when it is 19:00 in Belgrade.
-  "0 17,18 * * SUN": "summary",
+  // Sunday 17:00 to 20:00 UTC: the function runs from 19:00 in Belgrade, and a
+  // later hour retries a push that did not get through.
+  "0 17-20 * * SUN": "summary",
   "0 3 * * *": "retention",
 }
 

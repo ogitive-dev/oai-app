@@ -5,7 +5,6 @@ import { ChevronRight, CircleCheck, TriangleAlert } from "lucide-react"
 import { useState, createContext, useContext } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import {
@@ -17,6 +16,8 @@ import {
 } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Loading } from "../components/Loading.tsx"
+import { ErrorRetry } from "../components/ErrorRetry.tsx"
 import { formatPeriod, formatWeekdayTime } from "../i18n/date.ts"
 import { useLocale, useT, type MessageKey } from "../i18n/index.ts"
 import type {
@@ -28,7 +29,7 @@ import type {
 import { listChildren, listFlagged, listSummaries } from "./api.ts"
 import { isCategory, signed, topicRows, type Delta } from "./compare.ts"
 import { PushCard } from "./PushCard.tsx"
-import { useLoad } from "./useLoad.ts"
+import { useLoad } from "../lib/useLoad.ts"
 
 export interface ThreadTarget {
   threadId: string
@@ -123,28 +124,11 @@ export function ReviewScreen({
   }
 }
 
-export function Loading() {
-  const t = useT()
-  return (
-    <div className="flex flex-1 items-center justify-center">
-      <Spinner
-        className="size-5 text-muted-foreground"
-        aria-label={t("status.loading")}
-      />
-    </div>
-  )
-}
-
 function Failed({ onRetry }: { onRetry: () => void }) {
   const t = useT()
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2">
-      <p role="alert" className="text-sm text-muted-foreground">
-        {t("review.retry")}
-      </p>
-      <Button variant="outline" size="sm" onClick={onRetry}>
-        {t("chat.retry")}
-      </Button>
+      <ErrorRetry text={t("review.retry")} onRetry={onRetry} />
     </div>
   )
 }
@@ -424,7 +408,6 @@ function FlaggedCard({
               <li key={row.review_id} className="py-3 first:pt-0 last:pb-0">
                 <button
                   type="button"
-                  aria-label={`${t("review.open")}: ${categoryName(row.category)}`}
                   className="flex w-full items-center gap-3 text-left"
                   onClick={() =>
                     onOpen({
@@ -434,6 +417,7 @@ function FlaggedCard({
                     })
                   }
                 >
+                  <span className="sr-only">{t("review.open")}: </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                     <span className="flex flex-wrap gap-1.5">
                       {row.urgent && (

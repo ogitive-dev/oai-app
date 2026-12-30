@@ -139,7 +139,7 @@ describe("a failure before the message is saved", () => {
     "getProfile",
     "getThread",
     "listRecentMessages",
-    "getOneminKey",
+    "getKey",
     "createThread",
     "insertMessage",
   ] as const)("answers 502 when %s fails", async (method) => {

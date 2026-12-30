@@ -398,8 +398,12 @@ try {
   const remove = (user) => storage("object/oai-images", user, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prefixes: [path] }) }).then((r) => r.json())
   const foreignRemove = await remove(other)
   check("another member cannot delete it", Array.isArray(foreignRemove) && foreignRemove.length === 0 && (await download(token)).ok, foreignRemove)
+  const kidRemove = await remove(token)
+  check("a kid cannot delete the own picture", Array.isArray(kidRemove) && kidRemove.length === 0 && (await download(token)).ok, kidRemove)
+  // The same member as an adult; the database is reset after the run anyway.
+  sql("update oai.profiles set role = 'adult', age_group = null where role = 'kid'")
   const ownRemove = await remove(token)
-  check("the owner deletes it", Array.isArray(ownRemove) && ownRemove.length === 1 && !(await download(token)).ok, ownRemove)
+  check("an adult deletes the own picture", Array.isArray(ownRemove) && ownRemove.length === 1 && !(await download(token)).ok, ownRemove)
 } catch (error) {
   failures++
   console.log(`FAIL ${error.stack}`)

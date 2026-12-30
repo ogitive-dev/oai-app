@@ -33,7 +33,11 @@ function browser(permission: NotificationPermission, subscribed: boolean) {
 }
 
 const saved: unknown[] = []
+let member = "admin"
 const client = {
+  auth: {
+    getSession: async () => ({ data: { session: { user: { id: member } } } }),
+  },
   from: () => ({
     delete: () => ({ eq: async () => ({ error: null }) }),
     insert: async (row: unknown) => {
@@ -82,11 +86,19 @@ describe("push of this device", () => {
     ])
   })
 
-  it("stores a subscribed device again, and shows no card", async () => {
+  it("stores a subscribed device once per member, and shows no card", async () => {
     vi.stubEnv("VITE_OAI_VAPID_PUBLIC", "key")
     browser("granted", true)
+    member = "first"
+    expect(await pushState(client)).toBe("none")
     expect(await pushState(client)).toBe("none")
     expect(saved).toHaveLength(1)
+
+    member = "second"
+    await pushState(client)
+    member = "first"
+    await pushState(client)
+    expect(saved).toHaveLength(3)
   })
 })
 

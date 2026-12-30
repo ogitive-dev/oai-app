@@ -53,13 +53,7 @@ const RECENT_MESSAGES = 30
 
 /** The key this member's calls of a provider use; each is read once. */
 function keysOf({ store }: AnswerDeps, { id }: Profile) {
-  return memoKeys((provider) =>
-    provider === "onemin"
-      ? store.getOneminKey(id)
-      : provider === "claude"
-        ? store.getClaudeKey(id)
-        : store.getProviderKey(id, provider)
-  )
+  return memoKeys((provider) => store.getKey(id, provider))
 }
 
 /** The route of the config, or the admin's choice (#91) for a strength. */

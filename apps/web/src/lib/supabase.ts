@@ -6,6 +6,7 @@ import type {
   SettingsPatch,
   MessageStatus,
   RequestStrength,
+  Strength,
 } from "@oai/shared"
 import type { Locale } from "../i18n/index.ts"
 import type { Theme } from "../theme/theme.ts"
@@ -76,7 +77,7 @@ export type FamilyMember = {
   monthly_plan: number
   monthly_usd_plan: number
   review_enabled: boolean
-  fixed_strength: "fast" | "normal" | "smart" | null
+  fixed_strength: Strength | null
   /** Missing: the database is from before the age groups (#86). */
   age_group?: AgeGroup | null
   /** Groups with an edited text (#88); missing before its migration. */
@@ -107,6 +108,7 @@ type Database = {
       threads: {
         Row: {
           id: string
+          owner_id: string
           title: string | null
           updated_at: string
           deleted_at: string | null

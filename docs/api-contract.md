@@ -252,7 +252,7 @@ export type RequestStrength = (typeof REQUEST_STRENGTHS)[number]
 
 - Pravo se proverava u funkciji (`oai.profiles.role`) i u bazi (`oai.get_claude_key` vraća ključ samo za aktivan `adult` ili `admin`), nikad samo u klijentu.
 - `power` traži oba ključa: naslov razgovora uvek pravi 1min.
-- Claude zahtev: model, `max_tokens` i `effort` iz `POWER_MODEL` (`config/models.ts`); persona ide u `system`; istorija je ista kao za 1min, bez vodećih poruka `assistant`.
+- Claude zahtev: model, `max_tokens` i `effort` iz `strengths.<uloga>.power` (`config/instance.ts`); persona ide u `system`; istorija je ista kao za 1min, bez vodećih poruka `assistant`.
 
 ### 11.3 Odgovor
 SSE događaji (§5), `Usage` i kodovi grešaka se **ne menjaju**; `Quota` dobija samo opciono polje `power` (§5.2). Za `power` je `done.usage` iz Claude `usage`: `tokens_in` su svi ulazni tokeni, a `tokens_out` uključuje i razmišljanje modela. Razmišljanje se ne šalje klijentu, pa prvi `delta` može da kasni (veza se drži `: ping` komentarom). Red u `oai.usage` ima `credits = 0`, a USD plan se računa iz modela i tokena (§5.2). Klijent ne dobija ime modela, dolare ni Claude ključ.

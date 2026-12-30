@@ -19,7 +19,7 @@ describe("review crons", () => {
   // Literal strings: Cloudflare rejects 0 as a weekday (1-7 or SUN, 1 = Sunday).
   it.each([
     ["*/15 * * * *", "classify"],
-    ["0 17,18 * * SUN", "summary"],
+    ["0 17-20 * * SUN", "summary"],
     ["0 3 * * *", "retention"],
   ])("%s calls %s with the secret", async (cron, mode) => {
     const send = vi.fn(async () => new Response("{}"))

@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils"
 import { ChatView } from "../chat/ChatView.tsx"
 import type { ChatClientConfig } from "../chat/stream.ts"
 import { useChat } from "../chat/useChat.ts"
+import { useCompose } from "../chat/useCompose.ts"
 import { FamilyScreen } from "../family/FamilyScreen.tsx"
 import { useT } from "../i18n/index.ts"
 import { InstallBanner } from "../install/InstallBanner.tsx"
@@ -61,6 +62,7 @@ export function AppShell({
     onUnfinished: quota.unfinished,
     onAccessLost,
   })
+  const compose = useCompose()
   // The parent's overview (V3-03) or the admin's "Family" (P01): null is the chat.
   // Only a recipient has the first, and a kid never is one.
   const canReview =
@@ -204,6 +206,7 @@ export function AppShell({
             client={client}
             profile={props.profile}
             chat={chat}
+            compose={compose}
             quota={quota}
           />
         )}

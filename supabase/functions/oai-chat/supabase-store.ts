@@ -1,6 +1,7 @@
 // ChatStore on the project's Supabase: schema oai and the picture bucket, with
 // the service role key.
 import { createClient } from "npm:@supabase/supabase-js@2.119.2"
+import { check } from "../_shared/check.ts"
 import { IMAGE_BUCKET } from "../_shared/contract/index.ts"
 import type { ChatStore } from "./store.ts"
 
@@ -69,28 +70,12 @@ export function createSupabaseStore(
       return data
     },
 
-    async getOneminKey(profileId) {
-      const { data, error } = await db.rpc("get_onemin_key", {
-        p_profile_id: profileId,
-      })
-      check("reading the key", error)
-      return typeof data === "string" && data !== "" ? data : null
-    },
-
-    async getClaudeKey(profileId) {
-      const { data, error } = await db.rpc("get_claude_key", {
-        p_profile_id: profileId,
-      })
-      check("reading the Claude key", error)
-      return typeof data === "string" && data !== "" ? data : null
-    },
-
-    async getProviderKey(profileId, provider) {
+    async getKey(profileId, provider) {
       const { data, error } = await db.rpc("get_provider_key", {
         p_profile_id: profileId,
         p_provider: provider,
       })
-      check("reading a provider key", error)
+      check("reading the key", error)
       return typeof data === "string" && data !== "" ? data : null
     },
 
@@ -218,15 +203,5 @@ export function createSupabaseStore(
         .is("title", null)
       check("saving the title", error)
     },
-  }
-}
-
-/** PostgREST's code and message only: `details` can quote row data. */
-function check(
-  what: string,
-  error: { code?: string; message: string } | null
-): void {
-  if (error) {
-    throw new Error(`${what} failed: ${error.code ?? ""} ${error.message}`)
   }
 }

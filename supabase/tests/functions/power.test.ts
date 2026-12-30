@@ -243,7 +243,7 @@ describe("a Power answer", () => {
 
   it("draws with 1min, without a look at the Claude key", async () => {
     const test = setup([drawn(), download(), title()])
-    test.store.broken.add("getClaudeKey")
+    test.store.brokenKeys.add("claude")
 
     const events = await asAdult(test, {
       ...newDrawing("bir tilki"),
@@ -258,7 +258,7 @@ describe("a Power answer", () => {
 describe("a kid asking for Power", () => {
   it("is refused before any key is read or any call is made", async () => {
     const test = setup()
-    test.store.broken.add("getOneminKey").add("getClaudeKey")
+    test.store.brokenKeys.add("onemin").add("claude")
 
     const events = await test.chat(newPower(question), KID.id)
 
@@ -686,7 +686,7 @@ describe("the two plans", () => {
     async (dollars) => {
       const test = setup()
       spendDollars(test, dollars)
-      test.store.broken.add("getOneminKey").add("getClaudeKey")
+      test.store.brokenKeys.add("onemin").add("claude")
 
       const events = await asAdult(test)
 

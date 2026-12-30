@@ -44,7 +44,7 @@ test("a parent reads the week and the whole conversation, without a composer", a
 
   // The hidden conversation of the urgent message opens, read only.
   await page
-    .getByRole("button", { name: /Otvori razgovor: Nepoznata osoba/ })
+    .getByRole("button", { name: /Otvori razgovor:.*Nepoznata osoba/ })
     .click()
   await expect(page.getByText(/Dete je obrisalo ovaj razgovor/)).toBeVisible()
   await expect(page.getByText("Označeno: nepoznata osoba")).toBeVisible()
@@ -60,7 +60,7 @@ test("a parent reads the week and the whole conversation, without a composer", a
     .click()
   // Read: the alert, the dot and the counter are gone, the message stays listed.
   await expect(
-    page.getByRole("button", { name: /Otvori razgovor: Nepoznata osoba/ })
+    page.getByRole("button", { name: /Otvori razgovor:.*Nepoznata osoba/ })
   ).toBeVisible()
   await expect(page.getByText("Traži tvoju pažnju")).toHaveCount(0)
   await openSidebar(page, isMobile)

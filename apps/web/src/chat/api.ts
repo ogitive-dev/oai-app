@@ -13,7 +13,10 @@ export interface Message {
   status: MessageStatus
 }
 
-/** Oldest first. */
+/**
+ * Oldest first. Read from the newest, because the server cuts a long list
+ * (`max_rows`): the oldest messages are the ones left out.
+ */
 export async function listMessages(
   client: OaiClient,
   threadId: string
@@ -22,10 +25,10 @@ export async function listMessages(
     .from("messages")
     .select("id, role, content, image_path, status")
     .eq("thread_id", threadId)
-    .order("created_at")
+    .order("created_at", { ascending: false })
   if (error) throw error
 
-  return data.map(({ id, role, content, image_path, status }) => ({
+  return data.reverse().map(({ id, role, content, image_path, status }) => ({
     id,
     role,
     text: content,

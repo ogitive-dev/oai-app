@@ -80,15 +80,11 @@ export interface ChatStore {
     ageGroup: AgeGroup,
     locale: Profile["locale"]
   ): Promise<PromptOverride | null>
-  /** null when there is no key for an active profile. */
-  getOneminKey(profileId: string): Promise<string | null>
   /**
-   * The family's Claude key. null while none is stored, and for any profile
-   * that may not use "Power": the database decides that too (ADR-005).
+   * As oai.get_provider_key: the key of any provider, null without one. The
+   * database decides who may have the Claude key (ADR-005).
    */
-  getClaudeKey(profileId: string): Promise<string | null>
-  /** The key of an openai-compatible provider; null while none is stored. */
-  getProviderKey(profileId: string, provider: string): Promise<string | null>
+  getKey(profileId: string, provider: string): Promise<string | null>
   /** null when the thread does not exist or belongs to someone else. */
   getThread(threadId: string, ownerId: string): Promise<Thread | null>
   createThread(ownerId: string): Promise<string>

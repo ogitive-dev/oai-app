@@ -2,8 +2,7 @@
 // (docs/design: drawer, rename-dialog, delete-dialog).
 
 import { Ellipsis, Image, MessageSquare, Pencil, Trash2 } from "lucide-react"
-import { useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
+import { memo, useCallback, useLayoutEffect, useRef, useState } from "react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +26,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
+import { ErrorRetry } from "../components/ErrorRetry.tsx"
 import { useT } from "../i18n/index.ts"
 import type { Thread } from "./api.ts"
 import { DeleteDialog } from "./DeleteDialog.tsx"
@@ -53,16 +53,26 @@ export function ThreadList({
     thread: Thread
   } | null>(null)
   const close = () => setDialog(null)
+  // The same functions on every render, so that only a changed row is drawn
+  // again: this list is rendered with each piece of an arriving answer.
+  const latestOpen = useRef(onOpen)
+  useLayoutEffect(() => {
+    latestOpen.current = onOpen
+  })
+  const open = useCallback((id: string) => latestOpen.current(id), [])
+  const act = useCallback(
+    (kind: "rename" | "delete", thread: Thread) => setDialog({ kind, thread }),
+    []
+  )
 
   if (!threads) {
     return failed ? (
       <SidebarGroup className="items-start gap-2 px-4">
-        <p role="alert" className="text-sm text-muted-foreground">
-          {t("chat.error.title")}
-        </p>
-        <Button variant="outline" size="sm" disabled={busy} onClick={reload}>
-          {t("chat.retry")}
-        </Button>
+        <ErrorRetry
+          text={t("chat.error.title")}
+          onRetry={reload}
+          disabled={busy}
+        />
       </SidebarGroup>
     ) : (
       <SidebarGroup aria-busy="true">
@@ -97,8 +107,8 @@ export function ThreadList({
                 key={thread.id}
                 thread={thread}
                 active={thread.id === activeId}
-                onOpen={() => onOpen(thread.id)}
-                onAction={(kind) => setDialog({ kind, thread })}
+                onOpen={open}
+                onAction={act}
               />
             ))}
           </SidebarMenu>
@@ -122,7 +132,7 @@ export function ThreadList({
   )
 }
 
-function ThreadItem({
+const ThreadItem = memo(function ThreadItem({
   thread,
   active,
   onOpen,
@@ -130,8 +140,8 @@ function ThreadItem({
 }: {
   thread: Thread
   active: boolean
-  onOpen: () => void
-  onAction: (kind: "rename" | "delete") => void
+  onOpen: (id: string) => void
+  onAction: (kind: "rename" | "delete", thread: Thread) => void
 }) {
   const t = useT()
   const { isMobile } = useSidebar()
@@ -143,7 +153,7 @@ function ThreadItem({
       <SidebarMenuButton
         isActive={active}
         aria-current={active ? "page" : undefined}
-        onClick={onOpen}
+        onClick={() => onOpen(thread.id)}
       >
         {thread.hasImage && <Image aria-hidden />}
         <span>{thread.title ?? t("chat.new_title")}</span>
@@ -169,7 +179,7 @@ function ThreadItem({
           // Runs before the menu gives the focus back to its button. A modal
           // opened earlier would lose it to that, and the first letters typed.
           onCloseAutoFocus={() => {
-            if (chosen.current) onAction(chosen.current)
+            if (chosen.current) onAction(chosen.current, thread)
             chosen.current = null
           }}
         >
@@ -196,4 +206,4 @@ function ThreadItem({
       </DropdownMenu>
     </SidebarMenuItem>
   )
-}
+})

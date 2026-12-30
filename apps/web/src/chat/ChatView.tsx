@@ -1,15 +1,11 @@
 // The main area of the app: the open conversation and the composer under it.
 
-import {
-  REQUEST_STRENGTHS,
-  type ChatMode,
-  type RequestStrength,
-} from "@oai/shared"
+import { REQUEST_STRENGTHS } from "@oai/shared"
 import { Info } from "lucide-react"
-import { useRef, useState } from "react"
+import { useRef } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { ErrorRetry } from "../components/ErrorRetry.tsx"
 import { useT } from "../i18n/index.ts"
 import type { OaiClient, Profile } from "../lib/supabase.ts"
 import { QuotaAlert } from "../quota/QuotaAlert.tsx"
@@ -18,25 +14,30 @@ import { Composer } from "./Composer.tsx"
 import { EmptyChat } from "./EmptyChat.tsx"
 import { MessageList } from "./MessageList.tsx"
 import { openFailure, type Chat } from "./useChat.ts"
+import type { Compose } from "./useCompose.ts"
 
 export function ChatView({
   client,
   profile,
   chat,
+  compose,
   quota: { quota, blockedUntil, offer },
 }: {
   client: OaiClient
   profile: Profile
   chat: Chat
+  compose: Compose
   quota: QuotaState
 }) {
   const t = useT()
-  const [draft, setDraft] = useState("")
-  const [picked, setMode] = useState<ChatMode>("write")
-  // Kept until the app is closed. A child cannot change it, so it never sends
-  // "power", the one strength the server refuses a child. A fixed strength
-  // (V06) is the server's to apply, whatever is sent.
-  const [wanted, setStrength] = useState<RequestStrength>("normal")
+  const {
+    draft,
+    setDraft,
+    mode: picked,
+    setMode,
+    strength: wanted,
+    setStrength,
+  } = compose
   // Only what the instance has a key for (#92).
   const offered = offer?.strengths ?? REQUEST_STRENGTHS
   const strength = offered.includes(wanted) ? wanted : (offered[0] ?? wanted)
@@ -73,14 +74,7 @@ export function ChatView({
       return (
         <div className="flex flex-1 flex-col items-center justify-center gap-2">
           {loadFailed ? (
-            <>
-              <p role="alert" className="text-sm text-muted-foreground">
-                {t("chat.error.title")}
-              </p>
-              <Button variant="outline" size="sm" onClick={chat.reload}>
-                {t("chat.retry")}
-              </Button>
-            </>
+            <ErrorRetry text={t("chat.error.title")} onRetry={chat.reload} />
           ) : (
             <Spinner
               className="size-5 text-muted-foreground"

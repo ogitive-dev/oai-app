@@ -11,6 +11,7 @@ import {
   type Usage,
 } from "../_shared/contract/index.ts"
 import { INSTANCE } from "../_shared/config/instance.ts"
+import { adapterFor } from "../_shared/providers/instance.ts"
 import {
   answeredInDollars,
   creditsFor,
@@ -113,18 +114,16 @@ export function providerLabel(id: string): string {
 
 /** The call of a route; null when its provider has no adapter. */
 export function textCall(
-  { provider, claude, compatible }: AnswerDeps,
+  deps: AnswerDeps,
   route: Route,
   apiKey: string,
   maxTokens = route.maxTokens
 ): TextCall | null {
-  // The one place that knows which adapter a provider id stands for.
-  if (route.provider === "onemin") {
-    return oneminCall(provider, apiKey, route.model as ModelId, maxTokens)
-  }
-  const writer =
-    route.provider === "claude" ? claude : compatible(route.provider)
+  const writer = adapterFor(deps, route.provider)
   if (!writer) return null
+  if (route.provider === "onemin") {
+    return oneminCall(writer, apiKey, route.model as ModelId, maxTokens)
+  }
   return usdCall(providerLabel(route.provider), writer, apiKey, {
     model: route.model,
     maxTokens,

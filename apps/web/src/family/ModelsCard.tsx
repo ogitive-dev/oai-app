@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ErrorRetry } from "../components/ErrorRetry.tsx"
 import {
   CHOOSABLE_MODELS,
   MODEL_PRICES,
@@ -28,7 +29,7 @@ import {
 } from "../../../../config/models.ts"
 import { useLocale, useT } from "../i18n/index.ts"
 import type { OaiClient } from "../lib/supabase.ts"
-import { useLoad } from "../review/useLoad.ts"
+import { useLoad } from "../lib/useLoad.ts"
 import { getModels, setModels } from "./api.ts"
 
 /** The select has no empty value: this one stands for "no choice". */
@@ -50,12 +51,7 @@ export function ModelsCard({ client }: { client: OaiClient }) {
         {loaded.status === "loading" && <Skeleton className="h-32" />}
         {loaded.status === "error" && (
           <div className="flex flex-col items-center gap-2">
-            <p role="alert" className="text-sm text-muted-foreground">
-              {t("family.retry")}
-            </p>
-            <Button variant="outline" size="sm" onClick={loaded.retry}>
-              {t("chat.retry")}
-            </Button>
+            <ErrorRetry text={t("family.retry")} onRetry={loaded.retry} />
           </div>
         )}
         {loaded.status === "ready" && (

@@ -2,41 +2,26 @@
 // of docs/copy.md. The technical `message` of an error is never shown.
 
 import type { ChatMode } from "@oai/shared"
+import type { MessageKey } from "../i18n/index.ts"
 import type { ChatFailureReason } from "./stream.ts"
-
-export type ChatCopyKey =
-  | "chat.error.title"
-  | "chat.error.body"
-  | "chat.retry"
-  | "chat.nominors.title"
-  | "chat.nominors.body"
-  | "chat.refused.kid"
-  | "chat.refused.adult"
-  | "draw.error"
-  | "limit.title"
-  | "limit.body.kid"
-  | "limit.body.adult"
-  | "noaccess.title"
-  | "noaccess.body.kid"
-  | "noaccess.body.adult"
 
 export type FailureView =
   /** Refresh the session, and show the login if that fails too. */
   | { type: "sign-in" }
   /** The "no access" screen. */
-  | { type: "no-access"; titleKey: ChatCopyKey; bodyKey: ChatCopyKey }
+  | { type: "no-access"; titleKey: MessageKey; bodyKey: MessageKey }
   /**
    * Locks the composer, without an empty answer bubble. The body takes
    * `{date}` = `renews_on` of the last known quota.
    */
-  | { type: "limit"; titleKey: ChatCopyKey; bodyKey: ChatCopyKey }
+  | { type: "limit"; titleKey: MessageKey; bodyKey: MessageKey }
   /** An error inside the conversation. */
   | {
       type: "error"
-      titleKey: ChatCopyKey | null
-      bodyKey: ChatCopyKey
+      titleKey: MessageKey | null
+      bodyKey: MessageKey
       /** null: sending the same request again cannot help. */
-      retryKey: ChatCopyKey | null
+      retryKey: MessageKey | null
       keepInComposer: boolean
     }
 

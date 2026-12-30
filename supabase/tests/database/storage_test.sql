@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(15);
 
 select results_eq(
   $$ select public, file_size_limit, allowed_mime_types from storage.buckets
@@ -13,7 +13,7 @@ select results_eq(
   'oai-images is private and takes only small WebP files'
 );
 
--- A (active), B (active), C (deactivated), D (account without a profile).
+-- A (kid), B (adult), C (deactivated), D (account without a profile).
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000011', 'img-a@example.test'),
   ('b0000000-0000-4000-8000-000000000012', 'img-b@example.test'),
@@ -87,10 +87,16 @@ select throws_ok(
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "a0000000-0000-4000-8000-000000000011", "role": "authenticated"}';
+select is_empty(
+  'delete from storage.objects returning 1',
+  'a kid cannot delete even the own picture'
+);
+
+set local request.jwt.claims = '{"sub": "b0000000-0000-4000-8000-000000000012", "role": "authenticated"}';
 select results_eq(
-  'delete from storage.objects returning bucket_id',
-  $$ values ('oai-images') $$,
-  'A deletes the own picture and nothing else'
+  'delete from storage.objects returning name',
+  $$ values ('b0000000-0000-4000-8000-000000000012/t/m.webp') $$,
+  'an adult deletes the own picture and nothing else'
 );
 
 reset role;

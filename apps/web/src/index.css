@@ -51,7 +51,7 @@
 }
 
 /* Colours and radius come from docs/design-tokens.json (D-023, D-035);
-   src/theme/tokens.test.ts keeps the two in step. */
+   build/design-sources.test.ts keeps the two in step. */
 :root {
   color-scheme: light;
   --background: oklch(0.97 0 0);

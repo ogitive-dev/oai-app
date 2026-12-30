@@ -8,7 +8,7 @@ import {
   Volume2,
   WifiOff,
 } from "lucide-react"
-import { useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -47,6 +47,16 @@ export function MessageList({
   const follow = useRef(true)
   const asked = useRef<string>(undefined)
   const question = messages.findLast((m) => m.role === "user")
+  const last = messages.at(-1)
+  // Said once, when an answer that was arriving is all there.
+  const streaming = last?.status === "streaming"
+  const [arrival, setArrival] = useState({ streaming: false, done: false })
+  if (arrival.streaming !== streaming) {
+    setArrival({
+      streaming,
+      done: arrival.streaming && last?.status === "complete",
+    })
+  }
 
   const scrollToEnd = () => {
     const element = scroller.current
@@ -107,6 +117,11 @@ export function MessageList({
           </li>
         )}
       </ol>
+      {/* Always here: a screen reader hears only what changes inside it. */}
+      {/* `top-0`: at the end of a long list it would stretch the page. */}
+      <p role="status" className="sr-only top-0" data-slot="answer-status">
+        {arrival.done ? t("chat.answered") : ""}
+      </p>
       {checking && (
         <p role="status" className="sr-only">
           {t("chat.thinking")}

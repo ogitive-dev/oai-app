@@ -76,6 +76,14 @@ describe("the overview of the children", () => {
     }
   )
 
+  it("a recipient's own list of conversations has none of the kids'", async () => {
+    await signInAs("adult@example.test")
+
+    await screen.findByText("Akşam yemeği tarifi")
+    expect(screen.queryByText("Зашто је небо плаво")).toBeNull()
+    expect(screen.queryByText("Kako rade vulkani")).toBeNull()
+  })
+
   it("a recipient reads the week, the comparison and the flagged messages", async () => {
     await signInAs("admin@example.test")
     fireEvent.click(await screen.findByRole("button", { name: "Pregled dece" }))
@@ -142,11 +150,11 @@ describe("the overview of the children", () => {
     // jsdom has no Web Push and is not an iPhone: nothing to turn on.
     expect(screen.queryByText("Uključi obaveštenja")).toBeNull()
 
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: /Otvori razgovor: Nepoznata osoba/,
-      })
-    )
+    // The name carries all that the button shows.
+    const flag = await screen.findByRole("button", {
+      name: /Otvori razgovor:.*Hitno.*Nepoznata osoba.*\d{2}:\d{2}.*Drug iz igrice/,
+    })
+    fireEvent.click(flag)
     await waitFor(() => expect(badge()).toBeNull())
     fireEvent.click(screen.getAllByRole("button", { name: "Pregled dece" })[1])
     await screen.findByText("Hitno", { selector: "[data-slot=badge]" })
@@ -180,7 +188,7 @@ describe("the overview of the children", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Pregled dece" }))
     fireEvent.click(
       await screen.findByRole("button", {
-        name: /Otvori razgovor: Nepoznata osoba/,
+        name: /Otvori razgovor:.*Nepoznata osoba/,
       })
     )
 
@@ -217,12 +225,12 @@ describe("a message the filter refused to check", () => {
     expect(await screen.findByText("Provera odbijena")).toBeTruthy()
     fireEvent.click(
       screen.getByText(
-        "Automatska provera je odbila ovu poruku. Pogledaj razgovor."
+        "Automatska provera nije mogla da oceni ovu poruku. Pogledaj razgovor."
       )
     )
     expect(
       await screen.findByText(
-        "Automatska provera je odbila ovu poruku. Pogledaj razgovor.",
+        "Automatska provera nije mogla da oceni ovu poruku. Pogledaj razgovor.",
         { selector: "span.text-destructive" }
       )
     ).toBeTruthy()

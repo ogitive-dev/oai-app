@@ -1,6 +1,7 @@
 // ReviewStore on the project's Supabase: schema oai and the picture bucket, with
 // the service role key.
 import { createClient } from "npm:@supabase/supabase-js@2.119.2"
+import { check } from "../_shared/check.ts"
 import { IMAGE_BUCKET } from "../_shared/contract/index.ts"
 import type { Locale, ReviewStore } from "./store.ts"
 
@@ -278,15 +279,5 @@ export function createSupabaseReviewStore(
       const { error } = await db.from("threads").delete().in("id", ids)
       check("deleting threads", error)
     },
-  }
-}
-
-/** PostgREST's code and message only: `details` can quote row data. */
-function check(
-  what: string,
-  error: { code?: string; message: string } | null
-): void {
-  if (error) {
-    throw new Error(`${what} failed: ${error.code ?? ""} ${error.message}`)
   }
 }

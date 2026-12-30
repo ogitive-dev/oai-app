@@ -3,8 +3,8 @@
 
 import { Eye, TriangleAlert, Trash2 } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef } from "react"
-import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { ErrorRetry } from "../components/ErrorRetry.tsx"
 import { listMessages } from "../chat/api.ts"
 import { Markdown } from "../chat/Markdown.tsx"
 import { Picture } from "../chat/Picture.tsx"
@@ -14,7 +14,7 @@ import type { OaiClient } from "../lib/supabase.ts"
 import { getCategory, getThreadInfo } from "./api.ts"
 import { isCategory } from "./compare.ts"
 import type { ThreadTarget } from "./ReviewScreen.tsx"
-import { useLoad } from "./useLoad.ts"
+import { useLoad } from "../lib/useLoad.ts"
 
 function useThreadTitle(client: OaiClient, threadId: string) {
   return useLoad(() => getThreadInfo(client, threadId), `info:${threadId}`)
@@ -92,12 +92,7 @@ export function ReviewThread({
           )}
           {messages.status === "error" && (
             <div className="flex flex-col items-center gap-2">
-              <p role="alert" className="text-sm text-muted-foreground">
-                {t("review.retry")}
-              </p>
-              <Button variant="outline" size="sm" onClick={messages.retry}>
-                {t("chat.retry")}
-              </Button>
+              <ErrorRetry text={t("review.retry")} onRetry={messages.retry} />
             </div>
           )}
           {messages.status === "ready" &&

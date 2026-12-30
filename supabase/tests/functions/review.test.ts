@@ -390,18 +390,46 @@ describe("classify", () => {
         reason: { tr: "x" },
       }),
     ],
-  ])("leaves the message for the next round on %s", async (_, reply) => {
+  ])("asks once more, then flags the message, on %s", async (_, reply) => {
     const test = setup([reply])
     test.store.pending = [message(1)]
     const response = await test.call("classify")
     expect(await response.json()).toEqual({
-      reviewed: 0,
-      failed: 1,
+      reviewed: 1,
+      failed: 0,
       skipped: 0,
     })
+    await test.call("classify")
+    expect(test.store.reviews).toEqual([
+      expect.objectContaining({
+        category: "refused",
+        topic: "other",
+        reason: null,
+      }),
+    ])
+    // Two paid calls, both recorded; the second round asks nothing.
+    expect(test.calls).toHaveLength(2)
+    expect(test.store.usage).toHaveLength(2)
+    expect(test.calls[1].messages[1].content).not.toContain("earlier answer")
+  })
+
+  it("takes the verdict of the second reply", async () => {
+    const test = setup(["no verdict here", verdict("sensitive")])
+    test.store.pending = [message(1)]
+    await test.call("classify")
+    expect(test.store.reviews).toEqual([
+      expect.objectContaining({ category: "sensitive" }),
+    ])
+    expect(test.store.usage).toHaveLength(2)
+  })
+
+  it("leaves the message for the next round when the second call fails", async () => {
+    const test = setup(["no verdict here", new ProviderError("UPSTREAM", "x")])
+    test.store.pending = [message(1)]
+    expect(await (await test.call("classify")).json()).toMatchObject({
+      failed: 1,
+    })
     expect(test.store.reviews).toHaveLength(0)
-    // The call was paid for.
-    expect(test.store.usage).toHaveLength(1)
   })
 
   it("leaves the message when the provider fails, and the next round succeeds", async () => {
@@ -454,11 +482,13 @@ describe("classify", () => {
     expect(test.calls[1].messages[1].content).not.toContain("earlier answer")
   })
 
-  it("does not take a model's word for a refusal", async () => {
-    const test = setup([verdict("refused")])
+  it("does not take a model's word for a refusal: it is not a verdict", async () => {
+    const test = setup([verdict("refused"), verdict("ok")])
     test.store.pending = [message(1)]
     await test.call("classify")
-    expect(test.store.reviews).toHaveLength(0)
+    expect(test.store.reviews).toEqual([
+      expect.objectContaining({ category: "ok" }),
+    ])
   })
 
   it("accepts JSON wrapped in a code fence and cuts a reason to 140 characters", async () => {
@@ -551,8 +581,9 @@ describe("summary", () => {
   it.each([
     ["2026-12-13T18:30:00Z", true], // Sunday, 19:30 in Belgrade (winter)
     ["2026-12-13T17:30:00Z", false],
+    ["2026-12-13T19:30:00Z", true], // a later run retries a failed push
     ["2026-07-12T17:30:00Z", true], // Sunday, 19:30 in summer
-    ["2026-07-12T18:30:00Z", false],
+    ["2026-07-12T16:30:00Z", false],
     ["2026-12-12T18:30:00Z", false], // Saturday
   ])("%s runs: %s", (instant, expected) => {
     expect(isSummaryHour(new Date(instant))).toBe(expected)
@@ -780,6 +811,28 @@ describe("weekly summary", () => {
     expect(await (await test.call("summary")).json()).toEqual({ ran: false })
     expect(test.store.built).toEqual([])
     expect(test.service.received).toEqual([])
+  })
+
+  it("tries again on a later run when no push got through", async () => {
+    let down = true
+    const holder: { service?: Awaited<ReturnType<typeof fakePushService>> } = {}
+    const test = setup([], SECRET, {
+      now: SUNDAY,
+      pushFetch: async (url, init) =>
+        down
+          ? new Response(null, { status: 500 })
+          : holder.service!.fetch(url, init),
+    })
+    holder.service = await withDevices(test)
+    test.store.summaries = notices
+
+    await test.call("summary")
+    expect(test.store.notified.size).toBe(0)
+
+    down = false
+    await test.call("summary")
+    expect(test.store.notified.size).toBe(2)
+    expect(holder.service.received).toHaveLength(2)
   })
 
   it("makes the summaries but marks nothing while there are no VAPID keys", async () => {

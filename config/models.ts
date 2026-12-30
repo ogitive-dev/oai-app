@@ -39,18 +39,6 @@ export const HELPER_MODELS: readonly ModelId[] = ["gpt-6-luna", "gpt-5.6-luna"]
 /** USD per million tokens. A replaced model stays: old usage rows name it. */
 export const CLAUDE_PRICES_USD = INSTANCE.prices.claude
 
-export type ClaudeModelId = keyof typeof CLAUDE_PRICES_USD
-
-/**
- * The model of "Power" (ADR-005); ticket C0 confirms it and its price. Thinking
- * counts toward `maxTokens`; some models refuse `effort`.
- */
-export const POWER_MODEL = {
-  id: INSTANCE.strengths.adult.power.model,
-  maxTokens: INSTANCE.strengths.adult.power.maxTokens,
-  effort: INSTANCE.strengths.adult.power.effort,
-} as const satisfies { id: ClaudeModelId; maxTokens: number; effort: string }
-
 /**
  * What one call paid in dollars cost, in millionths of a dollar, the unit of the
  * prices: Claude and any other provider but 1min. 0 for a model without a price.

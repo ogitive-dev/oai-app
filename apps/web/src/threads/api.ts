@@ -1,5 +1,5 @@
 // The member's conversations, read and changed directly through PostgREST and
-// Storage (docs/api-contract.md §10). Row level security shows only the own ones.
+// Storage (docs/api-contract.md §10).
 // New ones are created by oai-chat with the first message (§8).
 
 import { IMAGE_BUCKET } from "@oai/shared"
@@ -15,12 +15,19 @@ export interface Thread {
   hasImage: boolean
 }
 
-/** Newest first. */
+/**
+ * The signed-in member's own, newest first. Row level security alone is not
+ * enough: it also lets a review recipient read the kids' conversations.
+ */
 export async function listThreads(client: OaiClient): Promise<Thread[]> {
+  const { data: auth } = await client.auth.getSession()
+  if (!auth.session) throw new Error("signed out")
+
   const { data, error } = await client
     .from("threads")
     // At most one picture message per conversation, to mark those with one.
     .select("id, title, updated_at, messages(image_path)")
+    .eq("owner_id", auth.session.user.id)
     .not("messages.image_path", "is", null)
     .limit(1, { referencedTable: "messages" })
     .order("updated_at", { ascending: false })

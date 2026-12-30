@@ -86,7 +86,7 @@ Koristi baš Supabase CLI 2.95.x: CLI 3.x odbija `supabase/config.toml`. Skripta
 git remote rename origin upstream
 git remote add origin https://github.com/<NALOG>/<REPO>.git
 ```
-Posle „da“: `git push -u origin main`. Prijavu na GitHub osoba radi sama. **Provera:** stranica repoa pored imena piše **Private**. Novije verzije se kasnije uzimaju sa `git pull --no-rebase upstream main`; u sukobu zadrži porodične vrednosti.
+Posle „da“: `git push -u origin main`. Prijavu na GitHub osoba radi sama. **Provera:** stranica repoa pored imena piše **Private**. Novije verzije se kasnije uzimaju sa `git pull --no-rebase upstream main`; u sukobu zadrži porodične vrednosti. Posle toga pročitaj `CHANGELOG.md` i uradi šta piše pod **Posle ažuriranja**.
 
 **Provera:** testovi prolaze na neizmenjenom kodu. **Ako ne uspe:** ne menjaj kod; prikaži grešku i proveri verziju Node-a.
 
@@ -331,7 +331,7 @@ Administrator, ekran **Porodica**: modeli po jačini (samo uz 1min), potrošnja,
 
 - **Novi član:** korak 7. Ako je `.env.setup.json` obrisan, prvo `init`, pa `database`, `service_role_key` i samo novi član.
 - **Novi ključ:** napravi nov, upiši ga (korak 6 ili 7), pa stari obriši kod provajdera.
-- **Novija verzija koda:** pročitaj šta se menja; prvo nove migracije (korak 5), zatim funkcije (korak 8), pa push za web.
+- **Novija verzija koda:** posle povlačenja pročitaj `CHANGELOG.md` i uradi šta piše pod **Posle ažuriranja**; prvo nove migracije (korak 5), zatim funkcije (korak 8), pa push za web.
 - **Rezervna kopija:** proveri šta tvoj Supabase plan čuva; besplatan plan ne računaj kao kopiju.
 
 ## Šta danas još ne može

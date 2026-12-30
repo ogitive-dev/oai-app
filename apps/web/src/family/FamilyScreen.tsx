@@ -2,9 +2,17 @@
 // the review of the kids' messages apart, and the settings of each kid. Built
 // like "Credit usage" and the parent's overview.
 
-import { AGE_GROUPS, type AgeGroup, type Offer } from "@oai/shared"
+import {
+  AGE_GROUPS,
+  DEFAULT_AGE_GROUP,
+  STRENGTHS,
+  type AgeGroup,
+  type Offer,
+  type Strength,
+} from "@oai/shared"
 import { useId, useState } from "react"
 import { toast } from "sonner"
+import { ErrorRetry } from "../components/ErrorRetry.tsx"
 import { answeredInDollars } from "../../../../config/models.ts"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -31,17 +39,12 @@ import { useLocale, useT } from "../i18n/index.ts"
 import type { FamilyMember, KidSettings, OaiClient } from "../lib/supabase.ts"
 import { QuotaBar } from "../quota/QuotaBars.tsx"
 import { nextRenewal } from "../quota/renewal.ts"
-import { Loading } from "../review/ReviewScreen.tsx"
-import { useLoad } from "../review/useLoad.ts"
+import { Loading } from "../components/Loading.tsx"
+import { useLoad } from "../lib/useLoad.ts"
 import { listFamily, powerPercent, updateKid } from "./api.ts"
 import { KidText } from "./KidText.tsx"
 import { ModelsCard } from "./ModelsCard.tsx"
 import { unbroken } from "./unbroken.ts"
-
-const KID_STRENGTHS = ["fast", "normal", "smart"] as const
-type KidStrength = (typeof KID_STRENGTHS)[number]
-/** What a kid without a saved pack gets. */
-const DEFAULT_PACK: AgeGroup = "9-12"
 
 export function FamilyScreen({
   client,
@@ -58,12 +61,7 @@ export function FamilyScreen({
   if (family.status === "error") {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2">
-        <p role="alert" className="text-sm text-muted-foreground">
-          {t("family.retry")}
-        </p>
-        <Button variant="outline" size="sm" onClick={family.retry}>
-          {t("chat.retry")}
-        </Button>
+        <ErrorRetry text={t("family.retry")} onRetry={family.retry} />
       </div>
     )
   }
@@ -196,12 +194,12 @@ function KidForm({
   const id = useId()
   const [review, setReview] = useState(kid.review_enabled)
   const [plan, setPlan] = useState(String(kid.monthly_plan))
-  const [strength, setStrength] = useState<KidStrength>(
+  const [strength, setStrength] = useState<Strength>(
     kid.fixed_strength ?? "normal"
   )
-  const [pack, setPack] = useState<AgeGroup>(kid.age_group ?? DEFAULT_PACK)
+  const [pack, setPack] = useState<AgeGroup>(kid.age_group ?? DEFAULT_AGE_GROUP)
   const [busy, setBusy] = useState(false)
-  const strengths = KID_STRENGTHS.filter(
+  const strengths = STRENGTHS.filter(
     (value) => offer?.strengths.includes(value) ?? true
   )
   // A credit plan limits nothing where the month is not counted in credits.
@@ -348,7 +346,7 @@ function KidForm({
           </span>
           <Select
             value={strengths.includes(strength) ? strength : strengths[0]}
-            onValueChange={(value) => setStrength(value as KidStrength)}
+            onValueChange={(value) => setStrength(value as Strength)}
           >
             <SelectTrigger aria-labelledby={`${id}-strength`}>
               <SelectValue />

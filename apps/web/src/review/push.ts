@@ -27,16 +27,28 @@ const supported = () =>
   "PushManager" in window &&
   "Notification" in window
 
-function save(client: OaiClient, subscription: PushSubscription) {
+/** Who the endpoint was last stored for, while the app is open. */
+const stored = new WeakMap<OaiClient, string>()
+
+async function owner(client: OaiClient, endpoint: string) {
+  const { data } = await client.auth.getSession()
+  return `${data.session?.user.id} ${endpoint}`
+}
+
+async function save(client: OaiClient, subscription: PushSubscription) {
   const { endpoint, keys } = subscription.toJSON()
-  return saveSubscription(client, {
+  await saveSubscription(client, {
     endpoint: endpoint!,
     p256dh: keys!.p256dh,
     auth: keys!.auth,
   })
+  stored.set(client, await owner(client, endpoint!))
 }
 
-/** A device that is already subscribed is stored again, in case it was lost. */
+/**
+ * A device that is already subscribed is stored again, in case it was lost: once
+ * for a member while the app is open, not on every visit of the card.
+ */
 export async function pushState(client: OaiClient): Promise<PushState> {
   if (!publicKey()) return "none"
   if (!supported()) return isIos() ? "install" : "none"
@@ -45,7 +57,8 @@ export async function pushState(client: OaiClient): Promise<PushState> {
   const registration = await navigator.serviceWorker.getRegistration()
   const subscription = await registration?.pushManager.getSubscription()
   if (!subscription) return "prompt"
-  await save(client, subscription)
+  const key = await owner(client, subscription.toJSON().endpoint!)
+  if (stored.get(client) !== key) await save(client, subscription)
   return "none"
 }
 

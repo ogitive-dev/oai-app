@@ -83,10 +83,21 @@ export async function runWeekly(
   if (notices.length === 0) return { summaries: 0, pushed: 0 }
 
   let pushed = 0
+  let sent = 0
+  let failed = 0
   for (const recipient of await store.listRecipients()) {
-    await send(recipient.profileId, weeklyPush(recipient.locale, notices))
+    // One recipient's failure does not keep the push from the other.
+    const result = await send(
+      recipient.profileId,
+      weeklyPush(recipient.locale, notices)
+    ).catch(() => ({ sent: 0, failed: 1 }))
+    sent += result.sent
+    failed += result.failed
     pushed += 1
   }
-  await store.markNotified(notices.map((n) => n.id))
+  // Nothing got through: not marked, so the next run of this Sunday tries again.
+  if (sent > 0 || failed === 0) {
+    await store.markNotified(notices.map((n) => n.id))
+  }
   return { summaries: notices.length, pushed }
 }

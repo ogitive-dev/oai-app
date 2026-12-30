@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
+import { ErrorRetry } from "../components/ErrorRetry.tsx"
 import { useT } from "../i18n/index.ts"
 import type { OaiClient } from "../lib/supabase.ts"
 import { downloadPicture } from "./api.ts"
@@ -90,21 +91,13 @@ export function Picture({
             className="size-full object-cover"
           />
         ) : current ? (
-          <>
-            <p role="alert" className="text-sm text-muted-foreground">
-              {t("chat.error.title")}
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setLoaded(undefined)
-                setAttempt((n) => n + 1)
-              }}
-            >
-              {t("chat.retry")}
-            </Button>
-          </>
+          <ErrorRetry
+            text={t("chat.error.title")}
+            onRetry={() => {
+              setLoaded(undefined)
+              setAttempt((n) => n + 1)
+            }}
+          />
         ) : (
           <Spinner
             className="text-muted-foreground"

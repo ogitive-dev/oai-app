@@ -13,3 +13,4 @@ Za postavljanje za novu porodicu (i kad osoba kaže samo „Instaliraj OAI“) v
 - UI tekst samo kroz i18n ključeve (`sr-Latn`, `sr-Cyrl`, `tr`, `en`).
 - Vrednosti jedne porodice (imena, domen, provajderi) idu u `config/`, ne u kod.
 - Pre predaje: `pnpm typecheck`, `pnpm lint`, `pnpm test:unit`, `pnpm build`.
+- Svaka izmena dodaje red u `CHANGELOG.md` pod „Sledeća objava“.

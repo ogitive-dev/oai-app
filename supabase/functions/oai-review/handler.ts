@@ -12,8 +12,9 @@ import {
 import type { AgeGroup } from "../_shared/contract/index.ts"
 import { INSTANCE } from "../_shared/config/instance.ts"
 import { candidates, pickRoute } from "../_shared/routing.ts"
+import { adapterFor, type Adapters } from "../_shared/providers/instance.ts"
 import { ProviderError, type TextProvider } from "../_shared/providers/types.ts"
-import { reviewMessages, toVerdict } from "./classify.ts"
+import { reviewMessages, toVerdict, type Verdict } from "./classify.ts"
 import { createSender, notifyUrgent, type SendPush } from "./push.ts"
 import type {
   Locale,
@@ -31,7 +32,8 @@ export const BATCH = 200
 export const RETENTION_MONTHS = 12
 /** Threads removed per call; a larger backlog goes over the next nights. */
 const RETENTION_BATCH = 50
-const MAX_TOKENS = 400
+/** Room for a reason of 140 characters in each of the four languages. */
+const MAX_TOKENS = 800
 const CALL_TIMEOUT_MS = 30_000
 /** Calls in flight at once. */
 const PARALLEL = 4
@@ -39,12 +41,8 @@ const PARALLEL = 4
 const ROUND_BUDGET_MS = 100_000
 const DEFAULT_MODEL = STRENGTH_MODELS.fast
 
-export interface ReviewDeps {
+export interface ReviewDeps extends Adapters {
   store: ReviewStore
-  /** 1min. */
-  provider: TextProvider
-  claude: TextProvider
-  compatible: (provider: string) => TextProvider | null
   /**
    * OAI_REVIEW_SECRET, the local fallback (tests, `functions serve`) while Vault
    * has none. Without either, every call is refused.
@@ -80,7 +78,8 @@ export function createReviewHandler(deps: ReviewDeps) {
         return json(result)
       }
       if (mode === "retention") return json(await retention(deps, now()))
-      // Cron fires at 17:00 and 18:00 UTC; only one of them is 19:00 in Belgrade.
+      // Cron fires every hour from 17:00 to 20:00 UTC; the runs before 19:00 in
+      // Belgrade do nothing, the later ones retry a push that did not get through.
       if (!isSummaryHour(now())) return json({ ran: false })
       return json({
         ran: true,
@@ -161,12 +160,12 @@ const belgrade = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23",
 })
 
-/** Sunday 19:00 to 19:59 in Belgrade, summer time included. */
+/** Sunday from 19:00 in Belgrade, summer time included. */
 export function isSummaryHour(instant: Date): boolean {
   const parts = Object.fromEntries(
     belgrade.formatToParts(instant).map((p) => [p.type, p.value])
   )
-  return parts.weekday === "Sun" && Number(parts.hour) === 19
+  return parts.weekday === "Sun" && Number(parts.hour) >= 19
 }
 
 export interface ClassifyResult {
@@ -206,12 +205,7 @@ async function classify(deps: ReviewDeps): Promise<ClassifyResult> {
     return { reviewed: 0, failed: 0, skipped: pending.length }
   }
   const { route, apiKey } = picked
-  const provider =
-    route.provider === "onemin"
-      ? deps.provider
-      : route.provider === "claude"
-        ? deps.claude
-        : deps.compatible(route.provider)
+  const provider = adapterFor(deps, route.provider)
   if (!provider) {
     deps.log(`classify: provider ${route.provider} has no adapter`)
     return { reviewed: 0, failed: 0, skipped: pending.length }
@@ -254,6 +248,12 @@ async function classify(deps: ReviewDeps): Promise<ClassifyResult> {
   return result
 }
 
+interface Reply {
+  text: string
+  tokensIn: number
+  tokensOut: number
+}
+
 /** Who reviews, and with what. */
 interface Writer {
   provider: TextProvider
@@ -263,7 +263,11 @@ interface Writer {
   credits: (tokensIn: number, tokensOut: number) => number
 }
 
-/** true when the message now has a review. Any failure leaves it for the next round. */
+/**
+ * true when the message now has a review. A failed call leaves it for the next
+ * round; a reply that is not a verdict is asked once more and then flagged, so a
+ * message is never paid for again and again.
+ */
 async function reviewOne(
   deps: ReviewDeps,
   message: PendingMessage,
@@ -274,7 +278,7 @@ async function reviewOne(
 ): Promise<boolean> {
   const { store } = deps
   /** One paid call about this message, with or without what came before. */
-  async function ask(context: ContextMessage[]) {
+  async function ask(context: ContextMessage[]): Promise<Reply> {
     let text = ""
     let tokensIn = 0
     let tokensOut = 0
@@ -302,6 +306,18 @@ async function reviewOne(
       throw error
     }
   }
+  /** null when the reply is not a verdict. The call is paid whatever it says. */
+  async function read({ text, tokensIn, tokensOut }: Reply) {
+    await store.insertUsage({
+      profileId: payer,
+      messageId: message.messageId,
+      model,
+      tokensIn,
+      tokensOut,
+      credits: credits(tokensIn, tokensOut),
+    })
+    return toVerdict(text, locales)
+  }
   try {
     const context = await store.listContext(
       message.threadId,
@@ -311,42 +327,24 @@ async function reviewOne(
     let reply = await askUnlessRefused(context)
     // An earlier message may be what was refused: ask about this one alone.
     if (!reply && context.length) reply = await askUnlessRefused([])
-    if (!reply) {
-      deps.log(
-        "classify: the filter refused a message, flagged for the parents"
-      )
-      await store.insertReview({
-        messageId: message.messageId,
-        profileId: message.profileId,
-        threadId: message.threadId,
-        model,
-        category: "refused",
-        topic: "other",
-        reason: null,
-      })
-      return true
+    let verdict: Verdict | null = null
+    if (reply) {
+      verdict = await read(reply)
+      if (!verdict) {
+        deps.log("classify: the model did not return a valid verdict")
+        reply = await askUnlessRefused([])
+        if (reply) verdict = await read(reply)
+      }
     }
-    const { text, tokensIn, tokensOut } = reply
-    // The call is paid whatever the model said.
-    await store.insertUsage({
-      profileId: payer,
-      messageId: message.messageId,
-      model,
-      tokensIn,
-      tokensOut,
-      credits: credits(tokensIn, tokensOut),
-    })
-    const verdict = toVerdict(text, locales)
     if (!verdict) {
-      deps.log("classify: the model did not return a valid verdict")
-      return false
+      deps.log("classify: no verdict on a message, flagged for the parents")
     }
     await store.insertReview({
       messageId: message.messageId,
       profileId: message.profileId,
       threadId: message.threadId,
       model,
-      ...verdict,
+      ...(verdict ?? { category: "refused", topic: "other", reason: null }),
     })
     return true
   } catch (error) {

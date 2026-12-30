@@ -32,9 +32,10 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
+import { ErrorRetry } from "../components/ErrorRetry.tsx"
 import { useLocale, useT } from "../i18n/index.ts"
 import type { OaiClient } from "../lib/supabase.ts"
-import { useLoad } from "../review/useLoad.ts"
+import { useLoad } from "../lib/useLoad.ts"
 import { MODAL } from "../threads/modal.ts"
 import { getKidPrompt, resetKidPrompt, setKidPrompt } from "./api.ts"
 import { unbroken } from "./unbroken.ts"
@@ -311,12 +312,7 @@ function Editor({
         )}
         {loaded.status === "error" && (
           <div className="flex flex-col items-center gap-2 py-6">
-            <p role="alert" className="text-sm text-muted-foreground">
-              {t("family.retry")}
-            </p>
-            <Button variant="outline" size="sm" onClick={loaded.retry}>
-              {t("chat.retry")}
-            </Button>
+            <ErrorRetry text={t("family.retry")} onRetry={loaded.retry} />
           </div>
         )}
         {data && pack && text && (
