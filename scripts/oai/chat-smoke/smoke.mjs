@@ -328,7 +328,7 @@ try {
     const reply = (await messagesOf(thread_id)).at(-1)
     check(`${who}: the Claude answer is saved`, reply.id === message_id && reply.status === "complete" && reply.content.startsWith("Gökyüzü"), reply)
     const [bill] = await rows(`usage?message_id=eq.${message_id}&select=*`)
-    check(`${who}: usage is claude-opus-5-5, 120/340 tokens, 0 credits`, bill?.model === "claude-opus-5-5" && bill.tokens_in === 120 && bill.tokens_out === 340 && Number(bill.credits) === 0, bill)
+    check(`${who}: usage is claude-opus-5-6, 120/340 tokens, 0 credits`, bill?.model === "claude-opus-5-6" && bill.tokens_in === 120 && bill.tokens_out === 340 && Number(bill.credits) === 0, bill)
     const naming = await lastUsage()
     const [{ title }] = await rows(`threads?id=eq.${thread_id}&select=title`)
     check(`${who}: 1min names the conversation`, naming.model === "gpt-6-luna" && Number(naming.credits) === 27 && title !== null, [naming, title])
@@ -337,7 +337,7 @@ try {
   token = admin.access_token
   const powerEcho = await power({ message: "mock:echo" })
   const asked = JSON.parse(powerEcho.events.find((e) => e.event === "delta")?.data.text ?? "{}")
-  check("power sends 4000 tokens, effort low and the adult persona", asked.model === "claude-opus-5-5" && asked.maxTokens === 4000 && asked.effort === "low" && asked.persona?.length > 0, asked)
+  check("power sends 4000 tokens, effort low and the adult persona", asked.model === "claude-opus-5-6" && asked.maxTokens === 4000 && asked.effort === "low" && asked.persona?.length > 0, asked)
   for (const [message, code] of [["mock:limit", "LIMIT_REACHED"], ["mock:rate", "UPSTREAM"], ["mock:overloaded", "UPSTREAM"], ["mock:key", "UPSTREAM"]]) {
     spentBefore = await usageCount()
     const result = await power({ message })
@@ -355,7 +355,7 @@ try {
   check("a member reads their fixed strength", seen.length === 1 && seen[0].fixed_strength === "power", seen)
   const forced = await chat({ thread_id: null, strength: "fast", message: "mock:echo" })
   const forcedSent = JSON.parse(forced.events.find((e) => e.event === "delta")?.data.text ?? "{}")
-  check("an adult fixed on power asks for fast -> Claude", names(forced).at(-1) === "done" && forcedSent.model === "claude-opus-5-5", forced.events)
+  check("an adult fixed on power asks for fast -> Claude", names(forced).at(-1) === "done" && forcedSent.model === "claude-opus-5-6", forced.events)
   sql("update oai.profiles set fixed_strength = null where role = 'adult'")
   token = admin.access_token
 
@@ -387,7 +387,7 @@ try {
     "power refused for role kid",
     "power refused, the USD plan is used up",
     "refused, no provider for power",
-    "write claude-opus-5-5 failed",
+    "write claude-opus-5-6 failed",
     "Claude answered HTTP 529 (overloaded_error)",
     "request-id=req_011CMockRequest",
   ]) {

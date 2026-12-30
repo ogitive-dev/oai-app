@@ -32,6 +32,8 @@ Put: prazni nalozi → baza i funkcije → web aplikacija na tvojoj adresi → a
 | Claude API ključ uz 1min (po želji) | jačina „Power“ za odrasle | po potrošnji |
 | Računar sa macOS, Linux ili Windows WSL | build i komande | |
 
+Claude ključ: model za „Power“ (Claude Opus 5.6) traži standardno čuvanje podataka od 30 dana; organizacija sa „zero data retention“ dobija grešku 400, osim ako joj je model posebno odobren.
+
 **Pitanja:**
 1. „Imaš li 1min.ai nalog sa kreditima, Claude API ključ, ili oboje?“ Bez ijednog **stani**. Bez 1min-a nema crtanja slika.
 2. „Hoćete li aplikaciju na svom domenu (npr. `ai.tvojdomen.com`) ili na besplatnoj Cloudflare adresi?“ Uz svoj domen: „Da li je već na Cloudflare DNS-u?“ (vidi **Adresa** ispod).

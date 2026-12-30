@@ -818,7 +818,7 @@ function familyMember(
       role === "adult"
         ? [
             {
-              model: "claude-opus-5-5",
+              model: "claude-opus-5-6",
               tokens_in: 500_000,
               tokens_out: 150_000,
             },

@@ -394,7 +394,7 @@ describe("the Family screen", () => {
         monthly_usd_plan: 20,
         // 500 000 × $4 + 150 000 × $20 per million = $5.
         tokens: [
-          { model: "claude-opus-5-5", tokens_in: 500_000, tokens_out: 150_000 },
+          { model: "claude-opus-5-6", tokens_in: 500_000, tokens_out: 150_000 },
           { model: "gpt-4.1-mini", tokens_in: 9, tokens_out: 9 },
         ],
       } as Parameters<typeof powerPercent>[0])

@@ -106,7 +106,7 @@ describe("a Power answer", () => {
       "content-type": "application/json",
     })
     expect(call.body).toEqual({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 4000,
       stream: true,
       system: PERSONAS.adult.tr,
@@ -143,7 +143,7 @@ describe("a Power answer", () => {
       expect.objectContaining({
         profileId: ADULT.id,
         messageId: test.store.messages[1].id,
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         tokensIn: 120,
         tokensOut: 340,
         credits: 0,
@@ -360,7 +360,7 @@ async function expectFreeFailure(reply: Reply, code: string) {
   expectCleanLog(test)
   expect(test.logs).toHaveLength(1)
   expect(test.logs[0]).toContain(
-    `profile ${ADULT.id}: write claude-opus-5-5 failed`
+    `profile ${ADULT.id}: write claude-opus-5-6 failed`
   )
   return { test, events }
 }
@@ -499,7 +499,7 @@ describe("a broken Claude stream", () => {
     })
     // The cost is an estimate: the call never said what it used.
     expect(test.store.usage).toMatchObject([
-      { model: "claude-opus-5-5", credits: 0 },
+      { model: "claude-opus-5-6", credits: 0 },
     ])
     expect(test.store.usage[0].tokensIn).toBeGreaterThan(0)
     expect(test.store.usage[0].tokensOut).toBeGreaterThan(0)
@@ -591,7 +591,7 @@ describe("a Power call that is cut", () => {
     })
     expect(test.store.messages[1]).toMatchObject({ status: "error" })
     expect(test.store.usage).toMatchObject([
-      { model: "claude-opus-5-5", credits: 0 },
+      { model: "claude-opus-5-6", credits: 0 },
     ])
   })
 
@@ -637,7 +637,7 @@ describe("the two plans", () => {
   }
   /** At $20 per million output tokens: $20 is 1,000,000 of them. */
   const spendDollars = (test: Setup, dollars: number) =>
-    spend(test, "claude-opus-5-5", dollars * 50_000)
+    spend(test, "claude-opus-5-6", dollars * 50_000)
   const spendCredits = (test: Setup, credits: number) =>
     spend(test, "gpt-5.4-mini", 1, credits)
 

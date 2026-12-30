@@ -10,7 +10,7 @@ const instance = INSTANCE as { quota: "credits" | "usd" | "off" }
 
 // $1.10 on Haiku: 11 million tokens in.
 const HAIKU = { model: "claude-haiku-5-5", tokensIn: 11_000_000 }
-const POWER = { model: "claude-opus-5-5", tokensIn: 250_000 }
+const POWER = { model: "claude-opus-5-6", tokensIn: 250_000 }
 const ONEMIN = { model: "gpt-5.4-mini", tokensIn: 1000, credits: 378_000 }
 
 async function quotaOf(member: Profile, ...calls: object[]) {
@@ -49,6 +49,21 @@ describe("the share of a member answered in dollars", () => {
     const quota = await quotaOf(ADULT, ONEMIN, POWER)
     expect(quota.month_percent).toBe(10)
     expect(quota.power?.month_percent).toBe(100)
+  })
+
+  it("prices old Opus 5.5 rows beside new ones in the same month", async () => {
+    const half = { tokensIn: 125_000 }
+    const quota = await quotaOf(
+      ADULT,
+      { model: "claude-opus-5-5", ...half },
+      { model: "claude-opus-5-6", ...half }
+    )
+    expect(quota.power?.month_percent).toBe(100)
+  })
+
+  it("keeps the 1min share for one who used Power before the model change", async () => {
+    const old = { model: "claude-opus-5-5", tokensIn: 250_000 }
+    expect((await quotaOf(ADULT, ONEMIN, old)).month_percent).toBe(10)
   })
 
   it("stays the 1min share when only Power was used", async () => {

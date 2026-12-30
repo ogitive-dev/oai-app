@@ -70,7 +70,7 @@ describe("the quota", () => {
   })
   // At 4 and 20 dollars per million: $1 in and $2 out.
   const claudeRow = (createdAt: string) => ({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     tokensIn: 250_000,
     tokensOut: 100_000,
     credits: 0,

@@ -40,9 +40,9 @@ describe("an adult fixed on Power", () => {
 
       expect(events.at(-1)?.event).toBe("done")
       expect(test.upstream.calls[0].url).toBe(CLAUDE_URL)
-      expect(test.upstream.calls[0].body.model).toBe("claude-opus-5-5")
+      expect(test.upstream.calls[0].body.model).toBe("claude-opus-5-6")
       expect(test.store.usage[0]).toMatchObject({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         credits: 0,
       })
     }
@@ -76,7 +76,7 @@ describe("an adult fixed on Power", () => {
     await test.store.insertUsage({
       profileId: ADULT.id,
       messageId: null,
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       tokensIn: 0,
       tokensOut: 1_000_000,
       credits: 0,
@@ -126,7 +126,7 @@ describe("without a fixed strength", () => {
     ["fast", ONEMIN_URL, "gpt-6-luna"],
     ["normal", ONEMIN_URL, "gpt-5.4-mini"],
     ["smart", ONEMIN_URL, "gpt-5.4"],
-    ["power", CLAUDE_URL, "claude-opus-5-5"],
+    ["power", CLAUDE_URL, "claude-opus-5-6"],
   ])("lets an admin choose %s", async (strength, url, model) => {
     const reply = url === CLAUDE_URL ? claudeAnswer() : answer()
     const test = setup([reply, title()])

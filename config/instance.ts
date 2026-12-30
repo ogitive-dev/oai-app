@@ -85,6 +85,8 @@ export const INSTANCE = {
       "gpt-6.2-sol": { input: 6, output: 30 },
     },
     claude: {
+      "claude-opus-5-6": { input: 4, output: 20 },
+      // Not called any more; old usage rows are priced with it.
       "claude-opus-5-5": { input: 4, output: 20 },
       // https://platform.claude.com/docs/en/about-claude/pricing (2026-12-27);
       // shortcut: Haiku costs more for a prompt over 100k tokens, and no call of
@@ -114,7 +116,7 @@ export const INSTANCE = {
       // Thinking counts toward `maxTokens`; some models refuse `effort`.
       power: {
         provider: "claude",
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         maxTokens: 4000,
         effort: "low",
       },
@@ -125,7 +127,7 @@ export const INSTANCE = {
       smart: { provider: "onemin", model: "gpt-5.4" },
       power: {
         provider: "claude",
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         maxTokens: 4000,
         effort: "low",
       },
@@ -146,7 +148,7 @@ export const INSTANCE = {
     claude: {
       fast: { model: "claude-haiku-5-5", maxTokens: 4000 },
       normal: { model: "claude-sonnet-5-6", maxTokens: 4000 },
-      smart: { model: "claude-opus-5-5", maxTokens: 4000 },
+      smart: { model: "claude-opus-5-6", maxTokens: 4000 },
       title: { model: "claude-haiku-5-5", maxTokens: 1000 },
       review: { model: "claude-haiku-5-5", maxTokens: 2000 },
     },

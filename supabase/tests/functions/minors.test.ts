@@ -60,7 +60,7 @@ describe("minors", () => {
     const before = { ...route }
     Object.assign(route, {
       provider: "claude",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       maxTokens: 800,
     })
     try {

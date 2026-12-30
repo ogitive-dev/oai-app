@@ -59,6 +59,9 @@ export function claudeMicroUsd(
   return price ? tokensIn * price.input + tokensOut * price.output : 0
 }
 
+// What "Power" ran on before (D-056): those rows are still "Power".
+const EARLIER_POWER_MODELS = ["claude-opus-5-5"]
+
 /**
  * Whether the usage shows that a member is answered by a provider paid in
  * dollars (#94): a paid call other than "Power", the only one a member on 1min
@@ -71,8 +74,9 @@ export function answeredInDollars(
   const { power } = INSTANCE.strengths[role] as Partial<
     Record<string, { model: string }>
   >
+  const powers = power ? [power.model, ...EARLIER_POWER_MODELS] : []
   return models.some(
-    (model) => model !== power?.model && claudeMicroUsd(model, 1, 1) > 0
+    (model) => !powers.includes(model) && claudeMicroUsd(model, 1, 1) > 0
   )
 }
 

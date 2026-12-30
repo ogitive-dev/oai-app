@@ -8,6 +8,14 @@ Verzija pored logotipa u aplikaciji sadrži datum: `v1.2912.8` je osma izmena od
 
 ## Sledeća objava
 
+## 30.12.2026, druga objava
+
+**Promenjeno**
+- Jačina „Power“ sada koristi noviji model, Claude Opus 5.6, po istoj ceni. (#102)
+
+**Posle ažuriranja**
+- Ponovo objavi funkcije. Migracije nema. (#102)
+
 ## 30.12.2026
 
 **Popravljeno**
