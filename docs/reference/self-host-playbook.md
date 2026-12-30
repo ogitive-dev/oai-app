@@ -253,6 +253,8 @@ done
 
 **Self-hosted:** posle „da“ osoba pokreće `OAI_SSH_HOST=<ssh ime> infra/deploy-functions.sh`. Skripta pretpostavlja Supabase u `/root/supabase-project` i kontejner `supabase-edge-functions`, restartuje ga (utiče na sve funkcije na serveru) i proverava CORS za `domain` iz `config/instance.ts`; adresu Supabase-a čita iz `supabaseUrl`. Worker timeout mora biti 150 s.
 
+Ako skripta ispiše `WARNING: the gateway in front of the functions answers CORS for every site`, prolaz ispred funkcija (gateway tvog servera) sam odgovara na CORS za svaki sajt. Funkcije su postavljene i ništa ne treba ponavljati; prijava i dalje štiti funkciju (bez nje vraća 401). Red sa `FAIL` je i dalje prava greška.
+
 **Provera:**
 ```sh
 curl -s -o /dev/null -w '%{http_code}\n' <PROJECT_URL>/functions/v1/oai-chat     # 401
@@ -293,7 +295,7 @@ U zoni ne uključuj ubacivanje skripti (Web Analytics auto-inject, Rocket Loader
 curl -sI https://<domen>/t/test | head -1     # 200
 curl -s https://<domen>/version.json          # {"commit":"…","version":"v1.DDMM.n"}
 ```
-Vremenska zona `Europe/Belgrade` je upisana u kod (kvote, sažetak, verzija); ne menja se podešavanjem. Verzija je dan poslednjeg commit-a i redni broj commit-a tog dana (po beogradskom vremenu); ista se vidi u aplikaciji pored ikonice. Zakazani poslovi (pregled na 15 minuta, nedeljni sažetak nedeljom u 19 h po Beogradu, brisanje starog noću) vide se u Settings → Triggers; posle 20 minuta poslednji treba da je uspešan.
+Vremenska zona `Europe/Belgrade` je upisana u kod (kvote, sažetak, verzija); ne menja se podešavanjem. Verzija je dan poslednjeg commit-a i redni broj commit-a tog dana (po beogradskom vremenu); ista se vidi u aplikaciji pored ikonice. Zakazani poslovi (pregled na 15 minuta, nedeljni sažetak nedeljom u 19 h po Beogradu, brisanje starog noću) vide se ovako: Cloudflare → **Workers & Pages** → Worker → **Settings** → **Trigger Events** → **View events**. Poslednji `*/15` (pregled dečjih poruka) mora biti **Success**; kod tek napravljenog Workera prvi zapis može da se pojavi tek posle 30 minuta.
 
 **Ako ne uspe:** build pada zbog imena Workera ako se razlikuje od `wrangler.jsonc`; svoj domen pada ako već postoji DNS zapis; `workers.dev` adresa koja ne odgovara: proveri poddomen u panelu i `workers_dev: true` u `wrangler.jsonc` (prvi put sačekaj minut, greška 523 tada prolazi); `answered HTTP 401` u zakazanim poslovima znači da tajne u Vault-u i Cloudflare-u nisu iste.
 

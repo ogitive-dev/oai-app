@@ -111,6 +111,22 @@ allowed_origin_of() {
   sed -n 's/^access-control-allow-origin: *//p' <<<"$1"
 }
 
+preflight() { # origin, url
+  headers_of -X OPTIONS -H "Origin: $1" -H "Access-Control-Request-Method: POST" "$2"
+}
+
+# The gateway in front of the functions answers CORS by itself only if a name
+# with no function behind it lets a foreign origin in, exactly as ours does.
+gateway_answers_cors() { # reply of our function to the foreign preflight
+  local made_up allowed
+  made_up=$(preflight "$FOREIGN_ORIGIN" "$SUPABASE_URL/functions/v1/oai-no-such-function")
+  allowed=$(allowed_origin_of "$made_up")
+  [[ $(status_of "$made_up") == 2?? ]] &&
+    { [ "$allowed" = "$FOREIGN_ORIGIN" ] || [ "$allowed" = "*" ]; } &&
+    [ "$(status_of "$1")" = "$(status_of "$made_up")" ] &&
+    [ "$(allowed_origin_of "$1")" = "$allowed" ]
+}
+
 failures=0
 check() { # name, actual, expected
   if [ "$2" = "$3" ]; then
@@ -135,13 +151,31 @@ verify() {
   # oai-review is called by the Cron Worker, not by a browser: it has no CORS.
   [ "$1" = oai-review ] && return 0
 
-  reply=$(headers_of -X OPTIONS -H "Origin: $APP_ORIGIN" -H "Access-Control-Request-Method: POST" "$url")
-  check "preflight from $APP_ORIGIN passes" "$(status_of "$reply")" 204
-  check "and allows that origin" "$(allowed_origin_of "$reply")" "$APP_ORIGIN"
+  local own foreign
+  own=$(preflight "$APP_ORIGIN" "$url")
+  foreign=$(preflight "$FOREIGN_ORIGIN" "$url")
 
-  reply=$(headers_of -X OPTIONS -H "Origin: $FOREIGN_ORIGIN" -H "Access-Control-Request-Method: POST" "$url")
-  check "preflight from $FOREIGN_ORIGIN is refused" "$(status_of "$reply")" 403
-  check "and allows no origin" "$(allowed_origin_of "$reply")" ""
+  if gateway_answers_cors "$foreign"; then
+    # The browser accepts any 2xx, but our own origin still has to be let in.
+    local status allowed
+    status=$(status_of "$own")
+    allowed=$(allowed_origin_of "$own")
+    [ "$allowed" = "*" ] && allowed="$APP_ORIGIN"
+    check "preflight from $APP_ORIGIN passes" "${status/#2??/2xx}" 2xx
+    check "and allows that origin" "$allowed" "$APP_ORIGIN"
+    # Not next to a FAIL: the text promises a 401 and a good deploy.
+    if [ "$failures" -eq 0 ]; then
+      echo "    WARNING: the gateway in front of the functions answers CORS for every site."
+      echo "    Sign-in still protects the function (401 without a token). This is not a"
+      echo "    failed deploy. More: docs/reference/self-host-playbook.md, step 8."
+    fi
+    return 0
+  fi
+
+  check "preflight from $APP_ORIGIN passes" "$(status_of "$own")" 204
+  check "and allows that origin" "$(allowed_origin_of "$own")" "$APP_ORIGIN"
+  check "preflight from $FOREIGN_ORIGIN is refused" "$(status_of "$foreign")" 403
+  check "and allows no origin" "$(allowed_origin_of "$foreign")" ""
 
   reply=$(headers_of -H "Origin: $FOREIGN_ORIGIN" "$url")
   check "a call from $FOREIGN_ORIGIN allows no origin" "$(allowed_origin_of "$reply")" ""

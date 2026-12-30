@@ -8,6 +8,11 @@ Verzija pored logotipa u aplikaciji sadrži datum: `v1.2912.8` je osma izmena od
 
 ## Sledeća objava
 
+## 30.12.2026
+
+**Popravljeno**
+- Na nekim sopstvenim serverima postavljanje funkcija je javljalo grešku iako je uspelo. Sada ispiše upozorenje i završi kako treba, a prave greške i dalje zaustavljaju postavljanje. (#101)
+
 ## 29.12.2026, druga objava
 
 **Promenjeno**
