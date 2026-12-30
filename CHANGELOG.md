@@ -8,6 +8,15 @@ Verzija pored logotipa u aplikaciji sadrži datum: `v1.2912.8` je osma izmena od
 
 ## Sledeća objava
 
+## 30.12.2026, treća objava
+
+**Novo**
+- Uputstvo za one koji žele da prijave grešku, predlože ideju ili pošalju izmenu koda (`CONTRIBUTING.md`). (#104)
+
+**Promenjeno**
+
+- U pregledu dečjeg razgovora poruka da je dete obrisalo razgovor sada je narandžasto obaveštenje na vrhu, vidljivo i kad je razgovor dugačak. (#103)
+
 **Ispod haube**
 - Na vrhu README fajla sada je slika aplikacije.
 

@@ -65,25 +65,29 @@ export function ReviewThread({
   useEffect(() => {
     if (ready) onRead(target.threadId)
   }, [ready, onRead, target.threadId])
-  useLayoutEffect(() => {
-    marked.current?.scrollIntoView?.({ block: "center" })
-  }, [ready])
 
   const code = flag.status === "ready" ? flag.data : null
   const category =
     code && isCategory(code) ? t(`review.cat.${code}` as MessageKey) : code
   const deletedAt = info.status === "ready" ? info.data?.deletedAt : null
+  // The notice can arrive after the messages and take height from them.
+  useLayoutEffect(() => {
+    marked.current?.scrollIntoView?.({ block: "center" })
+  }, [ready, deletedAt])
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {/* Outside the scrolling column: opening scrolls to the flagged message. */}
+      {deletedAt && (
+        <div className="mx-auto w-full max-w-190 shrink-0 px-4 pt-3">
+          <p className="rounded-lg bg-notice px-3.5 py-2.5 text-center text-sm font-semibold text-balance text-notice-foreground">
+            <Trash2 className="mr-2 inline size-4 align-[-3px]" />
+            {t("review.hidden")} · {formatWeekday(locale, deletedAt)}
+          </p>
+        </div>
+      )}
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex w-full max-w-190 flex-col gap-5.5 px-4 py-3">
-          {deletedAt && (
-            <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Trash2 className="size-4" />
-              {t("review.hidden")} · {formatWeekday(locale, deletedAt)}
-            </p>
-          )}
           {messages.status === "loading" && (
             <Spinner
               className="mx-auto size-5 text-muted-foreground"

@@ -23,6 +23,8 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-warning: var(--warning);
+  --color-notice: var(--notice);
+  --color-notice-foreground: var(--notice-foreground);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -87,6 +89,8 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
   --warning: oklch(0.795 0.184 86.047);
+  --notice: oklch(0.758 0.159 55.934);
+  --notice-foreground: oklch(0.178 0 0);
 }
 
 .dark {
@@ -123,6 +127,8 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
   --warning: oklch(0.852 0.199 91.936);
+  --notice: oklch(0.758 0.159 55.934);
+  --notice-foreground: oklch(0.178 0 0);
 }
 
 /* The colour themes sit on top of .dark: same variables, another hue. */
@@ -159,6 +165,8 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.6 0.055 262);
   --warning: oklch(0.852 0.199 91.936);
+  --notice: oklch(0.758 0.159 55.934);
+  --notice-foreground: oklch(0.178 0 0);
 }
 
 .t-zelena {
@@ -194,6 +202,8 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.6 0.045 160);
   --warning: oklch(0.852 0.199 91.936);
+  --notice: oklch(0.758 0.159 55.934);
+  --notice-foreground: oklch(0.178 0 0);
 }
 
 .t-braon {
@@ -229,6 +239,8 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.6 0.065 75);
   --warning: oklch(0.852 0.199 91.936);
+  --notice: oklch(0.758 0.159 55.934);
+  --notice-foreground: oklch(0.178 0 0);
 }
 
 .t-bordo {
@@ -264,6 +276,8 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.6 0.06 15);
   --warning: oklch(0.852 0.199 91.936);
+  --notice: oklch(0.758 0.159 55.934);
+  --notice-foreground: oklch(0.178 0 0);
 }
 
 .t-ljubicasta {
@@ -299,6 +313,8 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.6 0.055 300);
   --warning: oklch(0.852 0.199 91.936);
+  --notice: oklch(0.758 0.159 55.934);
+  --notice-foreground: oklch(0.178 0 0);
 }
 
 /* A whole-screen page: its own padding, or more where the notch, the rounded

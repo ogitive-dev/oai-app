@@ -71,6 +71,56 @@ test("a parent reads the week and the whole conversation, without a composer", a
   expect(errors).toEqual([])
 })
 
+test("the deleted notice stays on the screen in a long conversation", async ({
+  page,
+  isMobile,
+}) => {
+  // The flagged message with forty older ones: opening scrolls down to it.
+  await page.route("**/rest/v1/messages?*thread_id=*", async (route) => {
+    if (route.request().method() !== "GET") return route.fallback()
+    const row = (id: string, role: string, content: string) => ({
+      id,
+      role,
+      content,
+      image_path: null,
+      status: "done",
+    })
+    const older = Array.from({ length: 40 }, (_, n) =>
+      row(`older-${n}`, "assistant", `Starija poruka ${n}`)
+    )
+    const thread = "a0000000-0000-4000-8000-000000000012"
+    await route.fulfill({
+      headers: { "access-control-allow-origin": "*" },
+      // Newest first, as the app asks for them.
+      json: [row(`${thread}-q`, "user", "Da li da idem?"), ...older],
+    })
+  })
+  // `deleted_at` answers last: the notice arrives after the scroll.
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route("**/rest/v1/threads?*deleted_at*", async (route) => {
+    await held
+    await route.fallback()
+  })
+  await logIn(page, "admin@example.test")
+  await openSidebar(page, isMobile)
+  await page.getByRole("button", { name: "Pregled dece" }).click()
+  await page
+    .getByRole("button", { name: /Otvori razgovor:.*Nepoznata osoba/ })
+    .click()
+  const flagged = page.getByText("Označeno: nepoznata osoba")
+  await expect(flagged).toBeInViewport()
+  release()
+
+  await expect(page.getByText("Starija poruka 39")).not.toBeInViewport()
+  await expect(
+    page.getByText(/Dete je obrisalo ovaj razgovor/)
+  ).toBeInViewport()
+  // The flagged message itself, under the label, is still whole on the screen.
+  await expect(flagged).toBeInViewport()
+  await expect(page.getByText("Da li da idem?")).toBeInViewport({ ratio: 1 })
+})
+
 for (const [email, greeting, chats, overview] of [
   ["luka@example.test", "Ćao, Luka!", "Razgovori", "Pregled dece"],
   ["en@example.test", "Hello, Test English", "Chats", "Kids overview"],

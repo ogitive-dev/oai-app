@@ -174,6 +174,27 @@ describe("the overview of the children", () => {
     expect(window.location.search).toBe("")
   })
 
+  it.each([
+    ["deleted", "012", true],
+    ["kept", "001", false],
+  ])("a %s conversation (%s), notice: %s", async (_, n, noticed) => {
+    const thread = `a0000000-0000-4000-8000-000000000${n}`
+    window.history.replaceState(
+      null,
+      "",
+      `/?review=thread&thread=${thread}&message=${thread}-q`
+    )
+    await signInAs("admin@example.test")
+
+    await screen.findByText("Samo za čitanje. Ovde ne možeš da pišeš.")
+    const notice = () => screen.queryByText(/Dete je obrisalo ovaj razgovor/)
+    // The title and the notice come from the same answer.
+    await screen.findAllByText(
+      n === "012" ? "Drug iz igrice" : "Kako rade vulkani"
+    )
+    expect(!!notice()).toBe(noticed)
+  })
+
   it("a kid with the address of a notification stays in the chat", async () => {
     window.history.replaceState(null, "", "/?review=summary")
     await signInAs("luka@example.test")

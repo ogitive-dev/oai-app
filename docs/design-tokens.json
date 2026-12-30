@@ -36,7 +36,9 @@
     "--sidebar-accent-foreground": "oklch(0.205 0 0)",
     "--sidebar-border": "oklch(0.922 0 0)",
     "--sidebar-ring": "oklch(0.708 0 0)",
-    "--warning": "oklch(0.795 0.184 86.047)"
+    "--warning": "oklch(0.795 0.184 86.047)",
+    "--notice": "oklch(0.758 0.159 55.934)",
+    "--notice-foreground": "oklch(0.178 0 0)"
   },
   "dark": {
     "--background": "oklch(0.145 0 0)",
@@ -70,7 +72,9 @@
     "--sidebar-accent-foreground": "oklch(0.985 0 0)",
     "--sidebar-border": "oklch(1 0 0 / 10%)",
     "--sidebar-ring": "oklch(0.556 0 0)",
-    "--warning": "oklch(0.852 0.199 91.936)"
+    "--warning": "oklch(0.852 0.199 91.936)",
+    "--notice": "oklch(0.758 0.159 55.934)",
+    "--notice-foreground": "oklch(0.178 0 0)"
   },
   "color_themes": {
     "$description": "D-035: tamne varijante, klasa .dark + .t-<id>; prekidač rotira bela → crna → plava → zelena → braon → bordo → ljubičasta",
@@ -108,7 +112,9 @@
         "--sidebar-accent-foreground": "oklch(0.97 0.011 262)",
         "--sidebar-border": "oklch(1 0 0 / 10%)",
         "--sidebar-ring": "oklch(0.6 0.055 262)",
-        "--warning": "oklch(0.852 0.199 91.936)"
+        "--warning": "oklch(0.852 0.199 91.936)",
+        "--notice": "oklch(0.758 0.159 55.934)",
+        "--notice-foreground": "oklch(0.178 0 0)"
       }
     },
     "zelena": {
@@ -145,7 +151,9 @@
         "--sidebar-accent-foreground": "oklch(0.97 0.009 160)",
         "--sidebar-border": "oklch(1 0 0 / 10%)",
         "--sidebar-ring": "oklch(0.6 0.045 160)",
-        "--warning": "oklch(0.852 0.199 91.936)"
+        "--warning": "oklch(0.852 0.199 91.936)",
+        "--notice": "oklch(0.758 0.159 55.934)",
+        "--notice-foreground": "oklch(0.178 0 0)"
       }
     },
     "braon": {
@@ -182,7 +190,9 @@
         "--sidebar-accent-foreground": "oklch(0.97 0.013 75)",
         "--sidebar-border": "oklch(1 0 0 / 10%)",
         "--sidebar-ring": "oklch(0.6 0.065 75)",
-        "--warning": "oklch(0.852 0.199 91.936)"
+        "--warning": "oklch(0.852 0.199 91.936)",
+        "--notice": "oklch(0.758 0.159 55.934)",
+        "--notice-foreground": "oklch(0.178 0 0)"
       }
     },
     "bordo": {
@@ -219,7 +229,9 @@
         "--sidebar-accent-foreground": "oklch(0.97 0.012 15)",
         "--sidebar-border": "oklch(1 0 0 / 10%)",
         "--sidebar-ring": "oklch(0.6 0.06 15)",
-        "--warning": "oklch(0.852 0.199 91.936)"
+        "--warning": "oklch(0.852 0.199 91.936)",
+        "--notice": "oklch(0.758 0.159 55.934)",
+        "--notice-foreground": "oklch(0.178 0 0)"
       }
     },
     "ljubicasta": {
@@ -256,7 +268,9 @@
         "--sidebar-accent-foreground": "oklch(0.97 0.011 300)",
         "--sidebar-border": "oklch(1 0 0 / 10%)",
         "--sidebar-ring": "oklch(0.6 0.055 300)",
-        "--warning": "oklch(0.852 0.199 91.936)"
+        "--warning": "oklch(0.852 0.199 91.936)",
+        "--notice": "oklch(0.758 0.159 55.934)",
+        "--notice-foreground": "oklch(0.178 0 0)"
       }
     }
   }
