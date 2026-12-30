@@ -1,5 +1,7 @@
 # OAI
 
+![Naslovni slajd: OAI, jedna jednostavna AI aplikacija za celu porodicu. Tri telefona: crtanje, razgovor i pregled za roditelje.](docs/images/oai-naslov.jpg)
+
 **Porodični AI na vašoj adresi, sa roditeljima uključenim.**
 
 Deca već koriste AI: za domaći, iz radoznalosti, iz dosade. Pitanje je samo gde i da li iko od

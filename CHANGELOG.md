@@ -8,6 +8,9 @@ Verzija pored logotipa u aplikaciji sadrži datum: `v1.2912.8` je osma izmena od
 
 ## Sledeća objava
 
+**Ispod haube**
+- Na vrhu README fajla sada je slika aplikacije.
+
 ## 30.12.2026, druga objava
 
 **Promenjeno**
